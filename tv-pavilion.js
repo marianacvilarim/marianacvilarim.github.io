@@ -38,12 +38,12 @@
 
   const TV = { LEN: 0, projects: [], failed: false };
   let THREE, R, scene, cam, canvas, host, img, cap, capName, capKind, capNum, capBtn, open;
-  let tv, screen, glow, halo, shadow, hand, tvLight, U, W = 0, H = 0, loading = null, want = 0, shownIdx = -1, panned = false;
+  let tv, screen, glow, halo, shadow, hand, tvLight, U, R2, hScene, hCanvas, wash, W = 0, H = 0, loading = null, want = 0, shownIdx = -1, panned = false;
   const tex = [];
   let WARM, WHITE, tint;
 
   TV.setup = function (o) {
-    TV.projects = o.projects; open = o.open; host = o.host; img = o.image; cap = o.caption;
+    TV.projects = o.projects; open = o.open; host = o.host; img = o.image; cap = o.caption; wash = o.wash;
     capName = cap.querySelector('h2'); capKind = cap.querySelector('small'); capNum = cap.querySelector('.tvnum'); capBtn = cap.querySelector('button');
     capBtn.addEventListener('click', () => { const k = cap.dataset.k; if (k) open(k); });
     TV.LEN = T.appear + TV.projects.length * T.per + T.exit;
@@ -66,8 +66,15 @@
     cam = new THREE.PerspectiveCamera(40, 1, 1, 50000);
     WARM = new THREE.Color(0xffd9ae); WHITE = new THREE.Color(0xffffff); tint = new THREE.Color();
     tv = createTV(); scene.add(tv);
-    hand = createHand(); scene.add(hand);
     createLights();
+    /* the hand is in the foreground, so a real lens would not hold it in focus: it gets its own canvas,
+       drawn at a third of the resolution and softened with a CSS blur, a few pixels nearer than the TV */
+    hCanvas = document.createElement('canvas'); hCanvas.id = 'tvh'; hCanvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(hCanvas);
+    R2 = new THREE.WebGLRenderer({ canvas: hCanvas, antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+    R2.setPixelRatio(Math.min(devicePixelRatio, 2) * 0.35); R2.setClearColor(0x000000, 0);
+    R2.toneMapping = THREE.ACESFilmicToneMapping; R2.outputColorSpace = THREE.SRGBColorSpace;
+    hScene = new THREE.Scene(); hand = createHand(); hScene.add(hand); createHandLights();
     await Promise.all([loadCovers(), loadEnvironment()]);
     TV.update(want);
   }
@@ -109,6 +116,7 @@
             float inside = 1. - smoothstep(h - .004, h, abs(tvUv.y - .5));
             float flash = smoothstep(0., .12, uPower) * (1. - smoothstep(.2, .75, uPower));
             e = (e * smoothstep(.25, 1., uPower) + vec3(1., .96, .9) * flash * 1.1) * inside;
+            e = e * vec3(1., .975, .94) * .96 + .012 * uPower;   /* graded to the warm room, blacks lifted a touch */
             totalEmissiveRadiance *= e;
           #endif`);
     };
@@ -162,7 +170,8 @@
   /* ---------- 3. the hand: a plain clay hand, index finger out; origin is the fingertip ---------- */
   function createHand() {
     const g = new THREE.Group();
-    const clay = new THREE.MeshStandardMaterial({ color: 0xf1e4d2, roughness: 0.55, metalness: 0, envMapIntensity: 0.8 });
+    /* between the camera and a bright screen in a dark room the hand is mostly shadow, with light on its edges */
+    const clay = new THREE.MeshStandardMaterial({ color: 0xb59478, roughness: 0.6, metalness: 0 });
     const cap = (r, len, x, y, z, rx = 0, rz = 0) => {
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 8, 20), clay);
       m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m;
@@ -182,7 +191,11 @@
   function createLights() {
     scene.add(new THREE.HemisphereLight(0xfff0de, 0x6a4c33, 0.7));
     const key = new THREE.DirectionalLight(0xffc98f, 1.6); key.position.set(-1, 1.2, 1.5); scene.add(key);
-    tvLight = new THREE.PointLight(0xf4f1ff, 0, 0, 0); scene.add(tvLight); /* the screen lights the hand */
+  }
+  function createHandLights() {
+    hScene.add(new THREE.HemisphereLight(0xffe2c0, 0x2a1d13, 0.85));
+    tvLight = new THREE.PointLight(0xf4f1ff, 0, 0, 0); hScene.add(tvLight);   /* the screen lights the hand from behind */
+    const rim = new THREE.DirectionalLight(0xffcf98, 0.9); rim.position.set(-1, 0.6, -0.4); hScene.add(rim); /* the cove light */
   }
 
   /* covers: composed onto a 16:9 frame (picture whole, sides filled with a dark blur of itself),
@@ -245,7 +258,7 @@
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     if (w === W && h === H) return; W = w; H = h;
-    R.setSize(W, H, false);
+    R.setSize(W, H, false); R2.setSize(W, H, false);
   }
   /* put the 3D camera where the photograph's camera was: same focal length (in screen pixels) and the same
      principal point, through a view offset. A point on the z=0 plane then lands 1:1 in screen pixels, measured
@@ -306,28 +319,41 @@
     U.uMix.value = from === to ? 0 : texMix; U.uPower.value = power; sm.opacity = alpha;
     tv.children[0].material.opacity = alpha;
     shadow.material.opacity = alpha * 0.5;
-    glow.material.opacity = power * 0.7;
+    /* each change sends a soft pulse of light into the room */
+    const pulse = from === to ? 0 : Math.sin(Math.PI * cl(m, 0.3, 0.95));
+    glow.material.opacity = power * (0.7 + 0.55 * pulse);
+    glow.scale.setScalar(1 + 0.18 * pulse);
     /* the halo and the light on the wall take the colour of what is on screen, blending through a swap */
     const cA = (tex[from] && tex[from].userData.avg) || WARM, cB = (tex[to] && tex[to].userData.avg) || WARM;
     tint.copy(cA).lerp(cB, from === to ? 0 : texMix);
-    halo.material.color.copy(tint).lerp(WHITE, 0.35); halo.material.opacity = power * 0.32 * alpha;
+    halo.material.color.copy(tint).lerp(WHITE, 0.35); halo.material.opacity = power * (0.32 + 0.25 * pulse) * alpha;
     glow.material.color.copy(WARM).lerp(tint, 0.45);
-    const tvW = new THREE.Vector3(); tv.localToWorld(tvW.set(0, 0, 0.25)); tvLight.position.copy(tvW); tvLight.intensity = power * 1.6;
+    const tvW = new THREE.Vector3(); tv.localToWorld(tvW.set(0, 0, -0.1)); tvLight.position.copy(tvW); tvLight.intensity = power * (2.2 + 1.5 * pulse);
+    if (wash) {
+      const r = Math.round(tint.r * 255), g = Math.round(tint.g * 255), b = Math.round(tint.b * 255);
+      wash.style.setProperty('--wx', sx.toFixed(0) + 'px'); wash.style.setProperty('--wy', sy.toFixed(0) + 'px');
+      wash.style.setProperty('--wr', (sw * 1.6).toFixed(0) + 'px'); wash.style.setProperty('--wc', r + ',' + g + ',' + b);
+      wash.style.opacity = (power * (0.18 + 0.32 * pulse)).toFixed(3);
+    }
 
-    /* hand: rises in beside the screen, swipes across it at every change, drops away at the end */
-    const AR = 9 / 16, rest = [0.92, -AR * 0.8, 0.35], touchR = [0.34, -0.04, 0.03], touchL = [-0.3, -0.02, 0.03];
-    let P;
-    if (from === to) P = rest;
-    else if (m < 0.35) P = lerp3(rest, touchR, ss(m / 0.35));
-    else if (m < 0.8) P = lerp3(touchR, touchL, ss((m - 0.35) / 0.45));
-    else P = lerp3(touchL, rest, ss((m - 0.8) / 0.2));
-    const tip = tv.localToWorld(new THREE.Vector3(...P));
-    const drop = (1 - cl(a, 0.35, 1)) + x;
-    tip.y -= ss(Math.min(1, drop)) * H * 0.75;
-    hand.position.copy(tip);
-    hand.scale.setScalar(sw * 0.27);
-    hand.rotation.set(-0.25, 0.2, from === to ? 0.42 : L(0.42, 0.62, Math.sin(m * Math.PI)));
-    hand.visible = drop < 1;
+    /* hand: only there for a change. It comes up from below the frame, touches the right of the screen,
+       drags the picture left and sinks away again, so the room is empty between projects */
+    const AR = 9 / 16, touchR = [0.34, -0.04, 0.02], touchL = [-0.3, -0.02, 0.02];
+    let tip = null, sink = 1;
+    if (from !== to) {
+      let P;
+      if (m < 0.3) { P = touchR; sink = 1 - outCubic(m / 0.3); }
+      else if (m < 0.75) { P = lerp3(touchR, touchL, ss((m - 0.3) / 0.45)); sink = 0; }
+      else { P = touchL; sink = ss((m - 0.75) / 0.25); }
+      tip = tv.localToWorld(new THREE.Vector3(...P));
+      tip.y -= sink * H * 0.8; tip.x += sink * sw * 0.35;
+      hand.position.copy(tip);
+      hand.scale.setScalar(sw * 0.27);
+      hand.rotation.set(-0.25, 0.2, L(0.5, 0.3, ss((m - 0.3) / 0.45)));
+    }
+    hand.visible = !!tip && sink < 0.999 && power > 0.5;
+    hCanvas.style.opacity = hand.visible ? '1' : '0';
+    if (hand.visible || hCanvas.dataset.drawn) { R2.render(hScene, cam); hCanvas.dataset.drawn = hand.visible ? '1' : ''; }
 
     canvas.style.opacity = '1';
     R.render(scene, cam);
@@ -349,6 +375,8 @@
   function lerp3(A, B, t) { return [L(A[0], B[0], t), L(A[1], B[1], t), L(A[2], B[2], t)]; }
   function hide() {
     if (canvas) canvas.style.opacity = '0';
+    if (hCanvas) hCanvas.style.opacity = '0';
+    if (wash) wash.style.opacity = '0';
     if (cap) { cap.style.opacity = '0'; cap.style.visibility = 'hidden'; cap.classList.remove('live'); }
     if (panned && img) { img.style.objectPosition = ''; panned = false; }
   }

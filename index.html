@@ -76,6 +76,11 @@ body.light .top .pill.solid,.light-ctx .pill.solid{background:var(--ink);color:#
 #cap small{color:rgba(243,241,238,.85)!important}
 #cap small{font-size:13px;color:var(--lmute)}
 #tvc{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;pointer-events:none}
+/* look around: everything in the pavilion leans together (so the TV stays on its wall); the hand, nearer, moves more */
+#pv{perspective:1400px}
+#pv>img,#pv>video,#tvc,#pvWash{transform:translate3d(var(--lx,0%),var(--ly,0%),0) rotateY(var(--lr,0deg)) scale(var(--ls,1));transform-origin:50% 50%}
+#tvh{position:absolute;inset:0;width:100%;height:100%;z-index:4;opacity:0;pointer-events:none;filter:blur(1.6px);transition:opacity .25s var(--ease-out);transform:translate3d(calc(var(--lx,0%) * 1.9),calc(var(--ly,0%) * 1.9),0) scale(var(--ls,1))}
+#pvWash{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(var(--wr,320px) circle at var(--wx,50%) var(--wy,50%),rgba(var(--wc,255,220,180),.5),rgba(var(--wc,255,220,180),0))}
 #tvcap{position:absolute;z-index:9;left:max(5vw,20px);right:max(5vw,20px);bottom:max(5vh,24px);opacity:0;visibility:hidden;pointer-events:none;color:#f3f1ee;text-shadow:0 2px 24px rgba(0,0,0,.55)}
 #tvcap::before{content:"";position:absolute;z-index:-1;left:calc(-1*max(5vw,20px));right:calc(-1*max(5vw,20px));bottom:calc(-1*max(5vh,24px));height:calc(100% + 18vh);background:linear-gradient(to top,rgba(10,10,12,.7),rgba(10,10,12,0));pointer-events:none}
 #tvcap small{font-size:13px;color:rgba(243,241,238,.8)}
@@ -381,6 +386,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,18px) 92px;color:va
    <img id="pvFirst" src="p/pav-first.jpg" alt="">
    <video id="pvVid" muted playsinline preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
    <img id="pvLast" src="p/pav-last.jpg" alt="">
+   <i id="pvWash" aria-hidden="true"></i>
   </div>
   <div id="cap" aria-hidden="true"><small>Rendering &amp; Motion · Pavilion Study</small><h2>A space you can step into.</h2><div id="tbar"><span id="tnow">0:00</span><i><b id="tfill"></b></i><span>0:08</span></div></div>
   <div id="tvcap"><small></small><h2></h2><div class="tvrow"><span class="tvnum"></span><button class="pill solid" type="button">Open project</button></div></div>
@@ -514,7 +520,7 @@ const S={intro:0,g:0,f:0,enter:0,walk:0,tv:0,shrink:0};
 /* the scroll length of each act, in screen heights; the shrink act must stay 1 so the gallery rises with it */
 /* the TV on the marble wall: the product projects, swiped through by a hand (tv-pavilion.js) */
 const TVP=window.PavilionTV;
-TVP.setup({projects:ORDER.filter(k=>PR[k].k!=='Practice').map(k=>({key:k,name:PR[k].n,kind:PR[k].k,img:PR[k].img})),open:k=>openCase(k),host:pv,image:pvLast,caption:$('#tvcap')});
+TVP.setup({projects:ORDER.filter(k=>PR[k].k!=='Practice').map(k=>({key:k,name:PR[k].n,kind:PR[k].k,img:PR[k].img})),open:k=>openCase(k),host:pv,image:pvLast,caption:$('#tvcap'),wash:$('#pvWash')});
 const ACT={film:2.4,enter:1,walk:4,hold:.3,tv:TVP.LEN,shrink:1},TOTAL=ACT.film+ACT.enter+ACT.walk+ACT.hold+ACT.tv+ACT.shrink,WALK0=ACT.film+ACT.enter;
 const isPortrait=()=>innerWidth<760||innerHeight>innerWidth*1.15;
 function measure(){vw=innerWidth;vh=innerHeight;
@@ -562,7 +568,24 @@ function render(){if(!full)return;
  root.classList.toggle('light',s>.5);
  /* act 3b: the TV */
  if(w>.35)TVP.preload();TVP.update(s>0||done?0:S.tv);
+ /* inside the pavilion the view leans with the pointer; during the TV the camera eases a little nearer, then back */
+ LOOK.k=sm(cl(w,.02,.12))*(1-sm(cl(s,0,.12)));LOOK.dolly=.035*Math.sin(Math.PI*S.tv);LOOK.sway=(w*1.3+S.tv*2.2)*Math.PI;applyLook();
 }
+/* ---------- look around: one damped pointer target (desktop); on touch a slow sway that follows the scroll ---------- */
+const LOOK={tx:0,ty:0,x:0,y:0,k:0,dolly:0,sway:0,raf:0,last:0},finePtr=matchMedia('(hover:hover) and (pointer:fine)');
+addEventListener('pointermove',e=>{if(!finePtr.matches||e.pointerType==='touch')return;LOOK.tx=e.clientX/innerWidth*2-1;LOOK.ty=e.clientY/innerHeight*2-1;if(LOOK.k>0)lookKick()},{passive:true});
+document.addEventListener('pointerleave',()=>{LOOK.tx=LOOK.ty=0;lookKick()});
+function lookKick(){if(!LOOK.raf)LOOK.raf=requestAnimationFrame(lookFrame)}
+function lookFrame(t){LOOK.raf=0;const dt=LOOK.last?Math.min((t-LOOK.last)/1000,1/30):1/60;LOOK.last=t;
+ const a=1-Math.pow(1-.06,dt*60);LOOK.x+=(LOOK.tx-LOOK.x)*a;LOOK.y+=(LOOK.ty-LOOK.y)*a;applyLook();
+ if(Math.abs(LOOK.tx-LOOK.x)>.0008||Math.abs(LOOK.ty-LOOK.y)>.0008)lookKick();else LOOK.last=0}
+let lookOn=false;
+function applyLook(){const k=LOOK.k;
+ if(k<=.0005&&LOOK.dolly<=.0005){if(lookOn){for(const v of['--lx','--ly','--lr','--ls'])pv.style.removeProperty(v);lookOn=false}return}
+ lookOn=true;const fine=finePtr.matches,x=fine?LOOK.x:Math.sin(LOOK.sway)*.3,y=fine?LOOK.y:0;
+ /* 2.2% sideways, 1.4% up and down, under a degree of turn; the 5% scale keeps the edges covered */
+ pv.style.setProperty('--lx',(-x*2.2*k).toFixed(3)+'%');pv.style.setProperty('--ly',(-y*1.4*k).toFixed(3)+'%');
+ pv.style.setProperty('--lr',(x*.8*k).toFixed(3)+'deg');pv.style.setProperty('--ls',(1+.05*k+LOOK.dolly).toFixed(4))}
 
 /* ---------- one reversible timeline, pinned and scrubbed ---------- */
 function buildFull(){
