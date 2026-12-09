@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mariana Vilarim Studio — v2</title>
+<meta name="description" content="Mariana Vilarim: product design, 3D visualization and motion. Trained in architecture, based in Toronto.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --gr:#141417; --wall:#23242a; --iv:#f2ece2; --ink:#17161a; --mute:rgba(23,22,26,.6); --line:rgba(23,22,26,.12);
+ --lt:#f3f1ee; --lmute:rgba(243,241,238,.62); --lline:rgba(243,241,238,.14); --brass:#c79a62;
+ --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
+ --pad:max(5vw,20px); --bar:0px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--gr);-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{font:400 16px/1.55 Inter,system-ui,sans-serif;color:var(--lt);background:var(--iv);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.035em;line-height:.95}
+.serif{font-family:"Instrument Serif",serif;font-weight:400;letter-spacing:0}
+img,video,canvas{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- nav: brand, the chapter you are in, a way out ---------- */
+.nav{position:fixed;z-index:50;top:0;left:0;right:0;display:flex;align-items:center;gap:20px;padding:18px var(--pad);color:var(--lt);transition:color .5s var(--ease-out)}
+body[data-theme=light] .nav{color:var(--ink)}
+.nav::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(20,20,23,.9),rgba(20,20,23,0));transition:opacity .5s var(--ease-out)}
+.nav::after{content:"";position:absolute;inset:0 0 -28px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(242,236,226,.94),rgba(242,236,226,0));opacity:0;transition:opacity .5s var(--ease-out)}
+body[data-theme=light] .nav::before{opacity:0}body[data-theme=light] .nav::after{opacity:1}
+.brand{font:600 15px/1 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.chap{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.62;display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.chap i{display:block;width:28px;height:1px;background:currentColor;opacity:.5}
+.nav nav{margin-left:auto;display:flex;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 28%,transparent);transition:background-color .25s var(--ease-out),color .25s var(--ease-out),transform .16s var(--ease-out);text-decoration:none;white-space:nowrap}
+.pill.solid{background:var(--lt);color:var(--ink);border-color:transparent}
+body[data-theme=light] .nav .pill.solid{background:var(--ink);color:var(--lt)}
+.pill:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.pill:hover{background:color-mix(in srgb,currentColor 10%,transparent)}.pill.solid:hover{background:#fff}body[data-theme=light] .nav .pill.solid:hover{background:#000}}
+.prog{position:fixed;z-index:51;top:0;left:0;height:2px;width:100%;background:var(--brass);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:720px){.chap{display:none}.nav nav .pill:not(.solid){display:none}}
+
+/* ---------- letterbox: cinema while you watch, gone while you are inside ---------- */
+.bars i{position:fixed;z-index:40;left:0;right:0;height:var(--bar);background:#050506;pointer-events:none}
+.bars .t{top:0;transform-origin:50% 0}.bars .b{bottom:0;transform-origin:50% 100%}
+.subs{position:fixed;z-index:41;left:var(--pad);right:var(--pad);bottom:0;height:var(--bar);display:grid;place-items:center;pointer-events:none;text-align:center}
+.subs p{grid-area:1/1;font:400 clamp(18px,2.1vw,30px)/1.2 "Instrument Serif",serif;font-style:italic;color:rgba(243,241,238,.92);opacity:0}
+
+/* ---------- scene 1-3: the film ---------- */
+#film{position:relative}
+.stage{position:relative;height:100vh;height:100svh;overflow:hidden;z-index:20}
+.shade{position:absolute;inset:0;background:var(--wall)}
+#hand,#walk{max-width:none}
+#hand{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;
+ -webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,#000 80%,transparent);mask-composite:intersect}
+.dim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,17,.85),rgba(14,14,17,.35) 55%,rgba(14,14,17,0));pointer-events:none}
+.title{position:absolute;z-index:5;left:var(--pad);bottom:calc(var(--bar) + 7vh);max-width:min(760px,80vw)}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lmute);margin-bottom:22px}
+.title h1{font-size:clamp(64px,10.5vw,184px);font-weight:800;line-height:.86;letter-spacing:-.05em}
+.title .serif{display:block;font-size:clamp(26px,3vw,46px);font-style:italic;margin-top:16px;color:rgba(243,241,238,.86)}
+.title .row{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+#walk{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;visibility:hidden;opacity:0;background:#0b0b0d;perspective:1400px}
+#walk img,#walk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translate3d(var(--lx,0%),var(--ly,0%),0) rotateY(var(--lr,0deg)) scale(var(--ls,1))}
+#wVid,#wLast{opacity:0}
+#walk::before{content:"";position:absolute;inset:-60px;z-index:4;pointer-events:none;background-image:var(--noise,none);background-size:180px;mix-blend-mode:overlay;opacity:calc(var(--grain,0)*.11);animation:grain .8s steps(5) infinite}
+@keyframes grain{0%{transform:translate3d(0,0,0)}20%{transform:translate3d(-22px,14px,0)}40%{transform:translate3d(18px,-26px,0)}60%{transform:translate3d(-12px,-8px,0)}80%{transform:translate3d(26px,20px,0)}100%{transform:translate3d(0,0,0)}}
+.tcard{position:absolute;z-index:7;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0}
+.tcard small{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:rgba(243,241,238,.75);margin-bottom:14px;display:block}
+.tcard p{font:400 clamp(52px,8vw,136px)/.95 "Instrument Serif",serif;font-style:italic;color:#f6efe4;text-shadow:0 4px 50px rgba(0,0,0,.45)}
+#walk::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(125% 95% at 50% 52%,rgba(8,6,4,0) 58%,rgba(8,6,4,.5));opacity:var(--vig,0)}
+.scene-cap{position:absolute;z-index:6;left:var(--pad);right:var(--pad);bottom:calc(var(--bar)*.62 + 3.5vh);opacity:0;pointer-events:none;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.scene-cap::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));right:calc(-1*var(--pad));bottom:-6vh;height:calc(100% + 24vh);background:linear-gradient(to top,rgba(10,9,8,.7),rgba(10,9,8,0))}
+.scene-cap small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,241,238,.8)}
+.scene-cap h2{font-size:clamp(34px,4.6vw,72px);margin:10px 0 18px;max-width:12em}
+.tc{display:flex;align-items:center;gap:12px;font-size:12px;font-variant-numeric:tabular-nums;color:rgba(243,241,238,.75);max-width:420px}
+.tc i{flex:1;height:2px;background:rgba(243,241,238,.22);border-radius:2px;overflow:hidden}.tc b{display:block;height:100%;background:var(--lt);transform-origin:0 50%;transform:scaleX(0)}
+.hint{position:absolute;z-index:6;right:var(--pad);bottom:calc(var(--bar) + 7vh);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lmute);display:flex;align-items:center;gap:10px}
+.hint i{width:1px;height:34px;background:linear-gradient(var(--lt),transparent);animation:drip 2.2s var(--ease-io) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:0 0}45%{transform:scaleY(1);transform-origin:0 0}55%{transform:scaleY(1);transform-origin:0 100%}100%{transform:scaleY(0);transform-origin:0 100%}}
+
+/* ---------- scene 4: selected work, a strip of frames ---------- */
+.after{position:relative;z-index:10;background:var(--iv);color:var(--ink)}
+.full .after{margin-top:-100vh;margin-top:-100svh}
+#work{position:relative;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.whead{position:absolute;top:max(86px,11vh);left:var(--pad);right:var(--pad);display:flex;align-items:end;justify-content:space-between;gap:24px}
+.whead h2{font-size:clamp(40px,5.4vw,88px)}
+.whead p{max-width:30ch;color:var(--mute);font-size:15px}
+#track{display:flex;align-items:flex-end;gap:clamp(18px,2.6vw,40px);padding:0 var(--pad);width:max-content;margin-top:max(80px,10vh);will-change:transform}
+.frame{width:min(38vw,54vh);flex:none}
+/* the Pavilion stays the lead: wider, and 16:9 like the walk, so the frame lands without changing shape */
+.frame.feat{width:min(64vw,86vh)}
+.feat .shot{aspect-ratio:16/9}
+.shot{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;overflow:hidden;position:relative;background:#d9d1c4}
+.shot img{position:absolute;top:0;left:-7%;width:114%;height:100%;object-fit:cover;transition:scale .9s var(--ease-out),filter .6s var(--ease-out)}
+.frame:first-child .shot img{left:0;width:100%}
+.meta .go{font-size:12px;color:var(--ink);opacity:0;transform:translate3d(-4px,0,0);transition:opacity .3s var(--ease-out),transform .3s var(--ease-out);white-space:nowrap}
+.frame:focus-within .go{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){.frame:hover .shot img{scale:1.03;filter:brightness(1.05)}.frame:hover .go{opacity:1;transform:none}.frame:hover .tags{opacity:0}}
+.meta>:last-child{display:grid;justify-items:end}.meta .tags,.meta .go{grid-area:1/1}
+.meta .tags{transition:opacity .3s var(--ease-out)}
+.meta{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:baseline;padding-top:16px;border-top:1px solid var(--line);margin-top:16px}
+.meta .no{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.meta h3{font-size:clamp(22px,2vw,32px);letter-spacing:-.03em}
+.meta p{font-size:13px;color:var(--mute);margin-top:6px}
+.meta .tags{font-size:12px;color:var(--mute);text-align:right}
+.wfoot{position:absolute;left:var(--pad);right:var(--pad);bottom:max(26px,4vh);display:flex;align-items:center;gap:16px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.wfoot i{flex:1;height:1px;background:var(--line);position:relative}.wfoot b{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:720px){.frame{width:72vw}.frame.feat{width:86vw}.meta .go{display:none}.whead{flex-direction:column;align-items:start;gap:8px}.whead p{font-size:14px}.meta{grid-template-columns:auto 1fr}.meta .tags{display:none}}
+
+/* ---------- scene 5: about ---------- */
+#about{padding:22vh var(--pad) 18vh}
+#about .label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:28px}
+.statement{font:700 clamp(34px,5.2vw,86px)/1.02 "Inter Tight",sans-serif;letter-spacing:-.04em;max-width:16em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:12vh;border-top:1px solid var(--line);padding-top:22px;max-width:1100px}
+.facts b{display:block;font:600 15px/1.3 "Inter Tight",sans-serif;margin-bottom:6px}.facts span{color:var(--mute);font-size:14px}
+@media(max-width:720px){.facts{grid-template-columns:1fr}}
+
+/* ---------- scene 6: how I work, one brass thread through every discipline and every project ---------- */
+#how{position:relative;min-height:100vh;min-height:100svh;background:var(--gr);color:var(--lt);padding:max(88px,11vh) var(--pad) 5vh;display:flex;flex-direction:column}
+#how h2{font-size:clamp(36px,4.6vw,76px);max-width:12em}
+#how .sub{color:var(--lmute);max-width:46ch;margin-top:14px;font-size:15px}
+.thread{position:relative;margin-top:auto;padding-top:5vh}
+.rail{position:absolute;left:0;right:0;top:5vh;height:1px;background:var(--lline)}
+.rail b{position:absolute;inset:0;background:var(--brass);transform-origin:0 50%;transform:scaleX(var(--fill,1))}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,36px)}
+.step{--on:1;position:relative;padding-top:34px;opacity:calc(.22 + .78*var(--on));transform:translate3d(0,calc((1 - var(--on))*16px),0)}
+.step .dot{position:absolute;left:0;top:-5px;width:11px;height:11px;border-radius:50%;background:var(--gr);border:1px solid var(--brass);box-shadow:0 0 0 4px var(--gr)}
+.step .dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--brass);transform:scale(var(--on))}
+.step .n{font-size:13px;color:var(--brass);font-variant-numeric:tabular-nums}
+.step h3{font-size:clamp(22px,1.9vw,30px);letter-spacing:-.03em;line-height:1.05;margin:10px 0 12px}
+.step p{color:var(--lmute);font-size:14px;max-width:34ch}
+.used{margin-top:22px}
+.used small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--lmute);margin-bottom:10px}
+.thumbs{display:flex;gap:8px}
+.thumb{width:clamp(54px,4.6vw,72px);aspect-ratio:4/3;border-radius:5px;overflow:hidden;position:relative;background:#222;clip-path:inset(0 0 calc((1 - var(--on))*100%) 0 round 5px);transition:transform .25s var(--ease-out)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){.thumb:hover{transform:translateY(-3px)}}
+.names{font-size:12px;color:var(--lmute);margin-top:8px}
+.end{--on:1;display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:4vh;opacity:calc(.22 + .78*var(--on))}
+.end .n{font-size:13px;color:var(--brass)}
+.end span{font:600 clamp(18px,1.6vw,24px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.end .pill{background:var(--lt);color:var(--ink);border-color:transparent}
+@media(max-width:720px){
+ #how{min-height:0}
+ .thread{padding-top:6vh}
+ .rail{left:5px;right:auto;top:6vh;bottom:0;width:1px;height:auto}
+ .rail b{transform-origin:50% 0;transform:scaleY(var(--fill,1))}
+ .steps{grid-template-columns:1fr;gap:44px}
+ .step{padding:0 0 0 30px}.step .dot{top:4px}
+ .end{justify-content:flex-start;flex-wrap:wrap;padding-left:30px}
+}
+
+/* ---------- scene 7: contact, the end card ---------- */
+#contact{background:var(--gr);color:var(--lt);padding:16vh var(--pad) 6vh;min-height:100vh;display:flex;flex-direction:column}
+#contact h2{font-size:clamp(72px,15vw,260px);font-weight:800;letter-spacing:-.06em;line-height:.84}
+#contact .lede{color:var(--lmute);max-width:40ch;margin:4vh 0 3vh;font-size:17px}
+.mail{font:600 clamp(22px,2.6vw,40px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin-bottom:22px;word-break:break-all}
+.cl{display:flex;gap:8px;flex-wrap:wrap}
+.cl .pill.solid{background:var(--lt);color:var(--ink)}
+footer{margin-top:auto;padding-top:12vh;display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--lmute);border-top:1px solid var(--lline);padding-bottom:4px}
+footer a{color:var(--lmute)}
+
+/* ---------- project pages: a dark room that slides up over the page ---------- */
+#case{position:fixed;inset:0;z-index:80;background:#0f0f11;color:var(--lt);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;clip-path:inset(100% 0 0 0);transition:clip-path .9s var(--ease-io),visibility 0s .9s}
+#case.open{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .9s var(--ease-io),visibility 0s}
+.cbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:16px var(--pad);background:linear-gradient(#0f0f11 60%,rgba(15,15,17,0))}
+.cbar .pill{border-color:var(--lline)}.cbar .sp{flex:1}.cbar small{font-size:12px;color:var(--lmute);font-variant-numeric:tabular-nums}
+.chero{padding:6vh var(--pad) 0;max-width:1240px;margin:0 auto}
+.chero .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
+.chero h1{font-size:clamp(48px,8vw,128px);margin:16px 0 22px;font-weight:800;letter-spacing:-.05em}
+.chero .lede{font-size:clamp(18px,1.6vw,22px);color:rgba(243,241,238,.82);max-width:46ch}
+.chero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.chero .tags span{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--lline);color:var(--lmute)}
+.cimg{margin:7vh auto 0;max-width:1240px;padding:0 var(--pad)}
+.cimg div{border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#1a1a1d}
+.cimg img,.cimg video{width:100%;height:100%;object-fit:cover}
+.cdet{max-width:1240px;margin:6vh auto 0;padding:0 var(--pad);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
+.cdet div{border-top:1px solid var(--lline);padding-top:14px}.cdet dt{font-size:12px;color:var(--lmute);margin-bottom:6px}.cdet dd{font-size:15px}
+.cbody{max-width:760px;margin:9vh auto 0;padding:0 var(--pad) 6vh}
+.cbody h2{font-size:clamp(28px,3vw,42px);margin:9vh 0 18px}.cbody h3{font-size:20px;letter-spacing:-.02em;margin:5vh 0 10px;line-height:1.2}
+.cbody p{color:rgba(243,241,238,.78);margin:0 0 16px;font-size:17px;line-height:1.65}
+.cbody figure{margin:5vh -6vw;border-radius:10px;overflow:hidden;background:#1a1a1d}
+.cbody figure img,.cbody figure video{width:100%;height:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}
+.cards div{background:#18181b;border:1px solid var(--lline);border-radius:10px;padding:20px}
+.cards h4{font-size:17px;letter-spacing:-.02em;margin-bottom:8px;line-height:1.2}.cards p{font-size:14px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stats div{border-top:1px solid var(--lline);padding-top:14px}.stats b{display:block;font:700 34px/1 "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--brass);margin-bottom:8px}.stats span{font-size:14px;color:var(--lmute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin:22px 0}
+.cols h4{font-size:15px;margin-bottom:10px;line-height:1.2}
+.cbody ul,.cbody ol{margin:0 0 18px 1.1em;color:rgba(243,241,238,.78)}.cbody li{margin:6px 0}
+.note{border-left:2px solid var(--brass);padding-left:16px}
+.cproto{margin:4vh 0}
+.cnext{max-width:1240px;margin:0 auto;padding:6vh var(--pad) 10vh;border-top:1px solid var(--lline)}
+.cnext small{font-size:12px;color:var(--lmute);letter-spacing:.06em;text-transform:uppercase}
+.cnext button{display:block;text-align:left;margin-top:14px;font:800 clamp(40px,7vw,110px)/.9 "Inter Tight",sans-serif;letter-spacing:-.05em;transition:color .3s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.cnext button:hover{color:var(--brass)}}
+
+/* ---------- reduced motion: the same story, standing still ---------- */
+.plain .stage{height:auto;min-height:100svh}
+.plain #hand,.plain .dim,.plain .hint,.plain .bars,.plain .subs,.plain .scene-cap,.plain .tcard{display:none}
+.plain .shade{background:var(--gr)}
+.plain .title{position:relative;left:auto;bottom:auto;padding:22vh var(--pad) 6vh}
+.plain #walk{position:relative;visibility:visible;opacity:1;height:auto;aspect-ratio:16/9;margin:0 var(--pad) 10vh;width:auto;border-radius:10px}
+.plain #wVid{opacity:1}
+.plain #work{height:auto;padding:16vh 0 10vh;display:block}
+.plain .whead{position:relative;top:auto;left:auto;right:auto;padding:0 var(--pad)}
+.plain #track{width:auto;flex-wrap:wrap;margin-top:6vh}
+.plain .frame{width:min(100%,560px)}
+.plain .wfoot{display:none}
+.plain .step,.plain .end{--on:1}
+@media (prefers-reduced-motion:reduce){#case,#case.open{transition:none}.hint i,#walk::before{animation:none}}
+</style>
+</head>
+<body data-theme="dark">
+<a class="sr" href="#work">Skip to selected work</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="nav">
+ <button class="brand" data-go="top" aria-label="Back to the start">Mariana Vilarim</button>
+ <span class="chap" aria-hidden="true"><span id="chapNo">01</span><i></i><span id="chapName">Opening</span></span>
+ <nav aria-label="Main"><button class="pill" data-go="about">About</button><button class="pill" data-go="contact">Contact</button><button class="pill solid" data-go="work">Selected Work</button></nav>
+</header>
+<div class="bars" aria-hidden="true"><i class="t"></i><i class="b"></i></div>
+<div class="subs" aria-hidden="true"><p id="sub1">I design what people touch on a screen,</p><p id="sub2">and the rooms they walk into.</p></div>
+
+<main>
+<section id="film" aria-label="Opening film and the Pavilion Study walkthrough">
+ <div class="stage" id="stage">
+  <div class="shade" id="shade"></div>
+  <canvas id="hand" width="960" height="960" role="img" aria-label="A hand reaches toward a dark screen and touches the Pavilion Study panel"></canvas>
+  <div class="dim" id="dim"></div>
+  <div id="walk" role="img" aria-label="Pavilion Study: the camera walks past the brass columns into the marble pavilion">
+   <img id="wFirst" src="../p/pav-first.jpg" alt="">
+   <video id="wVid" muted playsinline preload="auto" disablepictureinpicture aria-label="Pavilion Study walkthrough, 8 seconds, no sound"></video>
+   <img id="wLast" src="../p/pav-last.jpg" alt="">
+  </div>
+  <div class="title" id="title">
+   <p class="kicker">Portfolio · Product, 3D &amp; Motion</p>
+   <h1 id="h1">Mariana Vilarim</h1>
+   <span class="serif">From interfaces to interiors.</span>
+   <div class="row"><button class="pill solid" data-go="walk">Step inside</button><button class="pill" data-go="work">Selected Work</button></div>
+  </div>
+  <div class="tcard" id="tcard" aria-hidden="true"><small>Chapter 02</small><p>Pavilion Study</p></div>
+  <div class="scene-cap" id="sceneCap" aria-hidden="true"><small>Rendering &amp; Motion · Pavilion Study</small><h2>A space you can step into.</h2><div class="tc"><span id="tcNow">0:00</span><i><b id="tcFill"></b></i><span>0:08</span></div></div>
+  <div class="hint" id="hint" aria-hidden="true"><i></i>Scroll</div>
+ </div>
+</section>
+
+<div class="after">
+<section id="work" aria-labelledby="wh">
+ <div class="whead"><h2 id="wh">Selected Work</h2><p>Eight projects and two practices, from interfaces to interiors. Open any frame for the full story.</p></div>
+ <div id="track"></div>
+ <div class="wfoot" aria-hidden="true"><span id="wNo">01 / 10</span><i><b id="wFill"></b></i><span id="wName">Pavilion Study</span></div>
+</section>
+
+<section id="about" aria-labelledby="ab">
+ <p class="label" id="ab">About</p>
+ <p class="statement" id="statement">I’m Mariana, a designer trained in architecture and interaction design. I work across digital products, architectural visualization and motion, from the first interview to the last render.</p>
+ <div class="facts"><div><b>Trained in architecture</b><span>Space, light and material come first, on screen and off.</span></div><div><b>Based in Toronto</b><span>Working with brands, studios and software teams worldwide.</span></div><div><b>Four disciplines</b><span>Research, UX, interfaces and 3D, often in the same project.</span></div></div>
+</section>
+</div>
+
+<section id="how" aria-labelledby="hw">
+ <h2 id="hw">Four disciplines, one process.</h2>
+ <p class="sub">From the first interview to the last render. Each step feeds the next, and every project on this page passed through them.</p>
+ <div class="thread" id="thread">
+  <i class="rail" aria-hidden="true"><b id="railFill"></b></i>
+  <ol class="steps">
+   <li class="step"><span class="dot" aria-hidden="true"></span><span class="n">01</span><h3>Discovery &amp; research</h3><p>User interviews, design thinking workshops and usability testing to ground every decision in real needs before a single wireframe.</p><div class="used" data-used="educme simular havan"></div></li>
+   <li class="step"><span class="dot" aria-hidden="true"></span><span class="n">02</span><h3>UX strategy &amp; architecture</h3><p>Information architecture, interaction design and prototypes that turn research into flows people can follow without thinking.</p><div class="used" data-used="educme white hub"></div></li>
+   <li class="step"><span class="dot" aria-hidden="true"></span><span class="n">03</span><h3>Interfaces &amp; design systems</h3><p>Visual design, style guides and component libraries built on atomic design, carried through to handoff.</p><div class="used" data-used="toolkit dataviz white"></div></li>
+   <li class="step"><span class="dot" aria-hidden="true"></span><span class="n">04</span><h3>3D rendering &amp; motion</h3><p>Rendered spaces and scroll-driven motion that let clients walk into a product or a room before it exists.</p><div class="used" data-used="render cat3d motion"></div></li>
+  </ol>
+  <div class="end"><span class="n">05</span><span>Your project</span><button class="pill" data-go="contact">Start at 01 →</button></div>
+ </div>
+</section>
+
+<section id="contact" aria-labelledby="ct">
+ <h2 id="ct">Let’s talk.</h2>
+ <p class="lede">Product interfaces, 3D visualization and motion for brands, studios and software teams. Based in Toronto, working worldwide.</p>
+ <div class="mail">marianavilarim@gmail.com</div>
+ <div class="cl"><button class="pill solid" id="copy">Copy email</button><a class="pill" href="https://www.linkedin.com/in/marianavilarim/">LinkedIn ↗</a><button class="pill" data-go="top">Back to the start</button></div>
+ <footer><span>Mariana Vilarim Studio</span><a href="../">Version 1 of this site</a></footer>
+</section>
+</main>
+
+<div id="case" role="dialog" aria-modal="true" aria-labelledby="cTitle" data-lenis-prevent>
+ <div class="cbar"><button class="pill" id="cClose">← All work <span class="sr">(Esc)</span></button><span class="sp"></span><small id="cCount"></small><button class="pill" id="cPrev" aria-label="Previous project">←</button><button class="pill" id="cNext2" aria-label="Next project">→</button></div>
+ <div id="cIn"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script>
+'use strict';
+gsap.registerPlugin(ScrollTrigger,SplitText);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),ss=t=>t*t*(3-2*t),L=(a,b,t)=>a+(b-a)*t,
+ win=(v,a,b,c,d)=>cl(v,a,b)*(1-cl(v,c,d)),lr=(A,B,t)=>({x:L(A.x,B.x,t),y:L(A.y,B.y,t),w:L(A.w,B.w,t),h:L(A.h,B.h,t)});
+const root=document.documentElement,body=document.body;
+
+/* ---------- content ---------- */
+const PR={
+ render:{n:'Pavilion Study',k:'Rendering & Motion',t:['3D Rendering','Visualization','Motion'],img:'p/pav-last.jpg'},
+ simular:{n:'Simular Smart Store',k:'Deca · Dexco',t:['Retail','UX/UI','Software'],img:'p/c/simular-smart-store.jpg'},
+ toolkit:{n:'IBM Design Toolkit',k:'IBM',t:['Design System','Documentation'],img:'p/c/ibm-design-toolkit.jpg'},
+ hub:{n:'Nex2scope Studio Hub',k:'Nex2scope',t:['Product','Spreadsheet UX'],img:'p/c/nex2scope-studio-hub.jpg'},
+ educme:{n:'Educme',k:'Education',t:['Mobile App','UX Research'],img:'p/c/educme.jpg'},
+ dataviz:{n:'IBM Data Visualization',k:'IBM',t:['Data Viz','Guidelines'],img:'p/c/ibm-data-visualization.jpg'},
+ white:{n:'White Label',k:'SaaS',t:['SaaS','Platform'],img:'p/c/white-label.jpg'},
+ havan:{n:'Havan Super App',k:'Havan',t:['Mobile','E-commerce'],img:'p/c/havan-super-app.jpg'},
+ cat3d:{n:'3D Rendering',k:'Practice',t:['Interiors','Materials','Light'],img:'p/c/3d-rendering.jpg'},
+ motion:{n:'Motion Design',k:'Practice',t:['Motion','Film'],img:'p/c/motion-design.jpg'}
+};
+const KEYS=Object.keys(PR);
+$('#track').innerHTML=KEYS.map((k,i)=>{const p=PR[k];return `<article class="frame${i?'':' feat'}" data-k="${k}"><button class="shot" data-open="${k}" aria-label="Open ${esc(p.n)}"><img src="../${p.img}" alt="${esc(p.n)}"${i>2?' loading="lazy"':''}></button><div class="meta"><span class="no">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(p.n)}</h3><p>${i?esc(p.k):'Featured · the space you just walked through'}</p></div><span><span class="tags">${p.t.slice(0,2).map(esc).join(' · ')}</span><span class="go" aria-hidden="true">View project →</span></span></div></article>`}).join('');
+$$('.used').forEach(u=>{const ks=u.dataset.used.split(' ');u.innerHTML=`<small>Seen in</small><div class="thumbs">${ks.map(k=>`<button class="thumb" data-open="${k}" aria-label="Open ${esc(PR[k].n)}" title="${esc(PR[k].n)}"><img src="../${PR[k].img}" alt="" loading="lazy"></button>`).join('')}</div><p class="names">${ks.map(k=>esc(PR[k].n)).join(' · ')}</p>`});
+const firstShot=$('#track .frame .shot'),firstImg=firstShot.querySelector('img');
+
+/* ---------- the walkthrough video, fetched whole so seeking never waits ---------- */
+const vid=$('#wVid');let vidOK=false,vidSrc=null,want=0,seeking=false;
+function loadVideo(){if(vidSrc)return;vidSrc='../p/pavilion.mp4';
+ fetch(vidSrc).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{vidSrc=URL.createObjectURL(b)}).catch(()=>{}).then(()=>{vid.src=vidSrc;vid.load()})}
+vid.addEventListener('loadeddata',()=>{vidOK=true;seekTo(want)});
+function seekTo(t){want=t;if(!vidOK||seeking||Math.abs(vid.currentTime-t)<.01)return;seeking=true;vid.currentTime=t}
+vid.addEventListener('seeked',()=>{seeking=false;if(Math.abs(vid.currentTime-want)>.01)seekTo(want)});
+
+/* ---------- the hand film: 98 frames, the hand leaves the Pavilion panel at frame 92 ---------- */
+const N=98,HAND=92,QF=[[.259,.167],[.974,.047],[.971,.870],[.255,.750]];
+const FR=[],cv=$('#hand'),cx=cv.getContext('2d');let drawn=-1,loading=null;
+async function loadChunk(c){try{const a=await(await fetch('../hv'+c+'.json')).json();await Promise.all(a.map((d,i)=>new Promise(res=>{const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{im.ok=1;drawn=-1;res();if(full)render()})};im.onerror=res;im.src='data:image/webp;base64,'+d;FR[c*70+i]=im})))}catch(e){console.warn('frames',e)}}
+function loadFrames(){return loading||(loading=(async()=>{for(let c=0;c<2;c++)await loadChunk(c)})())}
+function drawFrame(i){i=Math.max(0,Math.min(N-1,i|0));let j=i;while(j>=0&&!(FR[j]&&FR[j].ok))j--;if(j<0||j===drawn)return;cx.drawImage(FR[j],0,0,960,960);drawn=j}
+const poster=new Image();poster.onload=()=>{if(drawn<0)cx.drawImage(poster,0,0,960,960)};poster.src='../p/hv0.jpg';
+
+/* ---------- film grain: one small noise tile, made once ---------- */
+{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);
+ document.documentElement.style.setProperty('--noise',`url(${c.toDataURL('image/png')})`)}
+
+/* ---------- film layout ---------- */
+const tcard=$('#tcard'),stage=$('#stage'),walk=$('#walk'),wFirst=$('#wFirst'),wLast=$('#wLast'),title=$('#title'),dim=$('#dim'),shade=$('#shade'),hint=$('#hint'),cap=$('#sceneCap'),sub1=$('#sub1'),sub2=$('#sub2'),barT=$('.bars .t'),barB=$('.bars .b'),tcFill=$('#tcFill'),tcNow=$('#tcNow');
+let vw=innerWidth,vh=innerHeight,C0,BAR=0,full=false;
+const S={title:0,f:0,enter:0,walk:0,exit:0};
+const ACT={film:2.6,enter:1,walk:4,hold:.15,exit:1},TOTAL=ACT.film+ACT.enter+ACT.walk+ACT.hold+ACT.exit,WALK0=ACT.film+ACT.enter;
+function measure(){vw=innerWidth;vh=innerHeight;const portrait=vw<vh;
+ /* the frame is square; on a wide screen it sits right, the hand reaching in from the dark wall on the left */
+ if(portrait){const s=Math.min(vw*1.35,vh*.72);C0={x:vw-s*.88,y:vh*.36-s*.35,w:s,h:s}}
+ else{const s=Math.max(vh*1.12,vw*.6);C0={x:vw-s,y:(vh-s)/2,w:s,h:s}}
+ /* letterbox: 2.39:1 on a wide screen, a slimmer band on a phone */
+ BAR=portrait?Math.round(vh*.09):Math.round(Math.max(40,Math.min((vh-vw/2.39)/2,vh*.16)));
+ root.style.setProperty('--bar',BAR+'px')}
+function place(el,r){el.style.transform=`translate3d(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px,0)`;el.style.width=r.w.toFixed(2)+'px';el.style.height=r.h.toFixed(2)+'px'}
+const pct=v=>(v*100).toFixed(3)+'%';
+/* the ivory page waits right under the film while it is pinned, so the frame lands on a slot that is standing still */
+const after=$('.after');let holdOff=false;
+function holdAfter(){if(!full||!filmST||holdOff){after.style.transform='';return}const d=filmST.end-scrollY;after.style.transform=d>0?`translate3d(0,${(-d).toFixed(1)}px,0)`:''}
+function setChap(no,name){$('#chapNo').textContent=no;$('#chapName').textContent=name}
+
+function render(){if(!full)return;holdAfter();
+ const r=C0,VIEW={x:0,y:0,w:vw,h:vh},e=S.enter,ee=ss(e),w=S.walk,s=S.exit,done=s>=.999;
+ drawFrame(Math.round(S.f));
+ /* scene 1: the title drifts up and out; the hand film brightens as it goes */
+ const t=S.title;title.style.opacity=(1-ss(cl(t,0,.85))).toFixed(3);title.style.transform=`translate3d(0,${(-t*9).toFixed(2)}vh,0)`;title.style.visibility=t<1?'visible':'hidden';
+ dim.style.opacity=(L(1,.25,ss(t))*(1-ee)).toFixed(3);hint.style.opacity=(1-cl(t,0,.4)).toFixed(3);
+ /* scene 2: subtitles in the lower bar, timed to the hand */
+ const fp=S.f/HAND;sub1.style.opacity=(win(fp,.2,.3,.5,.6)).toFixed(3);sub2.style.opacity=(win(fp,.6,.7,.95,1.02)*(1-cl(e,0,.3))).toFixed(3);
+ /* the bars open as you step in, and stay open while you are inside */
+ /* inside, the letterbox narrows but stays: you are watching a film you can steer. it opens fully as the frame leaves */
+ const bk=L(1,.62,ss(cl(e,.05,.7)))*(1-ss(cl(s,0,.35)));
+ /* the chapter card comes into focus as you cross the threshold, and clears for the first steps */
+ const ci=ss(cl(e,.5,.92)),co=ss(cl(w,.05,.13)),ca=ci*(1-co);tcard.style.opacity=ca.toFixed(3);
+ tcard.style.filter=ca>0&&ca<1?`blur(${((1-ci)*10+co*6).toFixed(2)}px)`:'';tcard.style.transform=`scale(${(1.05-.05*ci+.03*co).toFixed(4)})`;
+ walk.style.setProperty('--grain',(ss(cl(e,.6,1))*(1-ss(cl(s,0,.3)))).toFixed(3));barT.style.transform=barB.style.transform=`scaleY(${bk.toFixed(4)})`;
+ /* scene 3: into the panel. the camera follows the panel until it fills the window */
+ const Q=QF.map(([fx,fy])=>[r.x+fx*r.w,r.y+fy*r.h]),bx=Math.min(...Q.map(q=>q[0])),by=Math.min(...Q.map(q=>q[1])),B={x:bx,y:by,w:Math.max(...Q.map(q=>q[0]))-bx,h:Math.max(...Q.map(q=>q[1]))-by};
+ if(e>0){const R=lr(B,VIEW,ee),k=R.w/B.w;place(cv,{x:R.x+(r.x-B.x)*k,y:R.y+(r.y-B.y)*k,w:r.w*k,h:r.h*k})}else place(cv,r);
+ cv.style.opacity=(1-ss(cl(e,.35,.8))).toFixed(3);cv.style.visibility=e<.8?'visible':'hidden';
+ walk.style.visibility=e>0&&!done?'visible':'hidden';walk.style.opacity=ss(cl(e,0,.12)).toFixed(3);
+ let R,rad=0;
+ if(s>0){const c=firstShot.getBoundingClientRect();R=lr(VIEW,{x:c.left,y:c.top,w:c.width,h:c.height},ss(s));rad=8*ss(s);walk.style.clipPath='none'}
+ else{R=lr(B,VIEW,ee);const rel=Q.map(([x,y])=>[(x-B.x)/B.w,(y-B.y)/B.h]),box=[[0,0],[1,0],[1,1],[0,1]];
+  walk.style.clipPath=ee>=1?'none':`polygon(${rel.map((q,i)=>pct(L(q[0],box[i][0],ee))+' '+pct(L(q[1],box[i][1],ee))).join(',')})`}
+ place(walk,R);walk.style.borderRadius=rad.toFixed(2)+'px';
+ const lift=Math.sin(Math.PI*ss(s));walk.style.boxShadow=s>0&&!done?`0 ${(34*lift).toFixed(1)}px ${(80*lift).toFixed(1)}px rgba(24,16,8,${(.3*lift).toFixed(3)})`:'';
+ /* the walk: the scroll decides the frame */
+ const atEnd=w>=.999||s>0;
+ if(vidOK&&vid.duration){seekTo(Math.min(vid.duration-.04,w*vid.duration));vid.style.opacity=w>0&&!atEnd?1:0;wFirst.style.opacity=w>0?0:1;wLast.style.opacity=atEnd?1:0}
+ else{wFirst.style.opacity=1;wLast.style.opacity=ss(w).toFixed(3);vid.style.opacity=0}
+ tcNow.textContent='0:0'+Math.min(8,Math.floor(w*8));tcFill.style.transform=`scaleX(${w.toFixed(4)})`;
+ cap.style.opacity=(win(w,.12,.2,.82,.97)*(1-cl(s,0,.2))).toFixed(3);
+ walk.style.setProperty('--vig',(ss(cl(w,.02,.15))*(1-ss(cl(s,0,.35)))).toFixed(3));
+ if(e>.2)maybeGL();LOOK.k=ss(cl(w,.02,.12))*(1-ss(cl(s,0,.12)));LOOK.sway=w*1.3*Math.PI;applyLook();
+ /* scene 4 begins: graphite gives way to ivory as the frame lands in the strip */
+ shade.style.opacity=(1-ss(cl(s,.05,.85))).toFixed(3);
+ firstImg.style.opacity=done?1:0;stage.style.visibility=done?'hidden':'visible';
+ body.dataset.theme=s>.5?'light':'dark';
+ if(s>0)setChap('03','Selected Work');else if(e>.5)setChap('02','Pavilion Study');else setChap('01','Opening');
+}
+
+/* ---------- look around inside the pavilion: one damped pointer target; on touch, a slow sway with the scroll ---------- */
+const LOOK={tx:0,ty:0,x:0,y:0,k:0,sway:0,raf:0,last:0,on:false},fine=matchMedia('(hover:hover) and (pointer:fine)');
+addEventListener('pointermove',e=>{if(!fine.matches||e.pointerType==='touch')return;LOOK.tx=e.clientX/innerWidth*2-1;LOOK.ty=e.clientY/innerHeight*2-1;if(LOOK.k>0)lookKick()},{passive:true});
+document.addEventListener('pointerleave',()=>{LOOK.tx=LOOK.ty=0;lookKick()});
+function lookKick(){if(!LOOK.raf)LOOK.raf=requestAnimationFrame(lookFrame)}
+function lookFrame(t){LOOK.raf=0;const dt=LOOK.last?Math.min((t-LOOK.last)/1000,1/30):1/60;LOOK.last=t;const a=1-Math.pow(1-.06,dt*60);
+ LOOK.x+=(LOOK.tx-LOOK.x)*a;LOOK.y+=(LOOK.ty-LOOK.y)*a;applyLook();if(Math.abs(LOOK.tx-LOOK.x)>.0008||Math.abs(LOOK.ty-LOOK.y)>.0008)lookKick();else LOOK.last=0}
+/* on a desktop with a mouse, a Three.js layer takes over the look: the room on a far plane, dust in the air between */
+let GL=null,glLoading=false;
+function maybeGL(){if(GL||glLoading||!fine.matches||!vidOK)return;glLoading=true;import('./pavilion-depth.js').then(m=>{GL=m.mount(walk,vid);applyLook()}).catch(e=>console.warn('depth layer',e))}
+function applyLook(){const k=LOOK.k;
+ if(GL){GL.update(k,LOOK.x,LOOK.y);if(LOOK.on){for(const v of['--lx','--ly','--lr','--ls'])walk.style.removeProperty(v);LOOK.on=false}return}
+ if(k<=.0005){if(LOOK.on){for(const v of['--lx','--ly','--lr','--ls'])walk.style.removeProperty(v);LOOK.on=false}return}
+ LOOK.on=true;const x=fine.matches?LOOK.x:Math.sin(LOOK.sway)*.3,y=fine.matches?LOOK.y:0;
+ walk.style.setProperty('--lx',(-x*2.2*k).toFixed(3)+'%');walk.style.setProperty('--ly',(-y*1.4*k).toFixed(3)+'%');
+ walk.style.setProperty('--lr',(x*.8*k).toFixed(3)+'deg');walk.style.setProperty('--ls',(1+.05*k).toFixed(4))}
+
+/* ---------- navigation ---------- */
+let lenis=null,filmST=null;
+function go(where){
+ let y=0;
+ if(where==='walk'&&filmST)y=filmST.start+(WALK0+.02)*innerHeight;
+ else if(where==='work'&&filmST)y=filmST.end+1;
+ else if(where==='walk-plain')return;
+ else if(where!=='top'){const el=document.getElementById(where);if(el)y=el.getBoundingClientRect().top+scrollY}
+ if(lenis)lenis.scrollTo(y,{duration:Math.min(2.4,.9+Math.abs(y-scrollY)/innerHeight*.12),easing:t=>1-Math.pow(1-t,4)});else scrollTo({top:y,behavior:'auto'});
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}
+ const o=e.target.closest('[data-open]');if(o){e.preventDefault();openCase(o.dataset.open)}});
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('marianavilarim@gmail.com');b.textContent='Copied'}catch{b.textContent='marianavilarim@gmail.com'}setTimeout(()=>b.textContent='Copy email',1800)});
+
+/* ---------- the whole film, the strip and the scenes after it ---------- */
+const mm=gsap.matchMedia();
+mm.add({full:'(prefers-reduced-motion: no-preference)',plain:'(prefers-reduced-motion: reduce)'},ctx=>{
+ if(ctx.conditions.plain){root.classList.add('plain');loadVideo();vid.controls=true;vid.poster='../p/pav-first.jpg';
+  $$('[data-go="walk"]').forEach(b=>b.dataset.go='walk-plain');
+  return()=>{root.classList.remove('plain');vid.controls=false}}
+ full=true;root.classList.add('full');ScrollTrigger.config({ignoreMobileResize:true});
+ /* Lenis: smooth wheel on desktop, native touch on phones; GSAP's ticker drives it so the two never drift */
+ lenis=new Lenis({lerp:.09,smoothWheel:true});lenis.on('scroll',ScrollTrigger.update);
+ const tick=t=>lenis.raf(t*1000);gsap.ticker.add(tick);gsap.ticker.lagSmoothing(0);
+ measure();loadFrames();loadVideo();for(const k in S)S[k]=0;
+
+ /* opening: the bars close in like a curtain lifting, then the name rises letter by letter */
+ const split=SplitText.create('#h1',{type:'chars,words',mask:'chars'});
+ const intro=gsap.timeline({delay:.15});
+ intro.fromTo([barT,barB],{scaleY:()=>vh/2/Math.max(1,BAR)},{scaleY:1,duration:1.5,ease:'expo.inOut'})
+  /* lead: the name, as a wave whose gaps shrink (never a metronome) */
+  .from(split.chars,{yPercent:110,duration:1.2,stagger:{amount:.42,ease:'power2.out'},ease:'expo.out'},'-=.55')
+  /* support travels less than the lead; the kicker is decoration and only fades */
+  .from('.title .serif',{y:14,opacity:0,duration:.9,ease:'power3.out'},'-=.95')
+  .from('.title .row',{y:8,opacity:0,duration:.8,ease:'power3.out'},'-=.8')
+  .from('.title .kicker',{opacity:0,duration:.8,ease:'none'},'<')
+  .from(hint,{opacity:0,duration:.8},'-=.4');
+
+ /* scenes 1-3, one reversible timeline: title out, hand film, into the panel, the walk, out to the strip */
+ const tl=gsap.timeline({defaults:{ease:'none'},onUpdate:render});
+ tl.to(S,{title:1,duration:.9},0).to(S,{f:HAND,duration:ACT.film},0)
+  .to(S,{enter:1,duration:ACT.enter},ACT.film).to(S,{walk:1,duration:ACT.walk},WALK0)
+  .to(S,{exit:1,duration:ACT.exit},WALK0+ACT.walk+ACT.hold);
+ filmST=ScrollTrigger.create({trigger:'#film',start:'top top',end:()=>'+='+Math.round(TOTAL*innerHeight),pin:stage,pinSpacing:true,scrub:.4,animation:tl,invalidateOnRefresh:true,onUpdate:holdAfter,onRefresh:()=>{measure();render()}});
+ ScrollTrigger.addEventListener('refreshInit',()=>{holdOff=true;after.style.transform=''});
+ ScrollTrigger.addEventListener('refresh',()=>{holdOff=false;holdAfter()});
+
+ /* scene 4: the strip. vertical scroll moves the frames sideways (ease none keeps it 1:1) */
+ const track=$('#track'),frames=$$('.frame'),dist=()=>Math.max(0,track.scrollWidth-innerWidth);
+ const hz=gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#work',start:'top top',end:()=>'+='+dist(),pin:true,scrub:true,invalidateOnRefresh:true,
+  onUpdate:self=>{const i=Math.round(self.progress*(frames.length-1));$('#wFill').style.transform=`scaleX(${self.progress.toFixed(4)})`;$('#wNo').textContent=String(i+1).padStart(2,'0')+' / '+String(frames.length).padStart(2,'0');$('#wName').textContent=PR[KEYS[i]].n},
+  onToggle:self=>{if(self.isActive){setChap('03','Selected Work');body.dataset.theme='light'}}}});
+ frames.forEach((f,i)=>{
+  if(i>0)gsap.fromTo(f.querySelector('.shot img'),{xPercent:-5},{xPercent:5,ease:'none',scrollTrigger:{trigger:f,containerAnimation:hz,start:'left right',end:'right left',scrub:true}});
+  const h=SplitText.create(f.querySelector('h3'),{type:'lines',mask:'lines'});
+  gsap.from([h.lines,f.querySelector('.meta p'),f.querySelector('.meta .no')],{yPercent:100,opacity:0,duration:.9,stagger:.06,ease:'expo.out',
+   scrollTrigger:i===0?{trigger:'#work',start:'top 1%',toggleActions:'play none none reverse'}:{trigger:f,containerAnimation:hz,start:'left 82%',toggleActions:'play none none reverse'}});
+ });
+
+ /* scene 5: about. the words light up as you read them */
+ const st=SplitText.create('#statement',{type:'words'});
+ gsap.fromTo(st.words,{opacity:.16},{opacity:1,stagger:.06,ease:'none',scrollTrigger:{trigger:'#statement',start:'top 78%',end:'bottom 42%',scrub:true}});
+ gsap.from('.facts > div',{y:24,opacity:0,duration:.9,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:'.facts',start:'top 85%',toggleActions:'play none none reverse'}});
+ ScrollTrigger.create({trigger:'#about',start:'top 85%',end:'bottom 50%',onToggle:s=>{if(s.isActive){setChap('04','About');body.dataset.theme='light'}}});
+
+ /* scene 6: how I work. the section opens like the walk frame landing, in reverse: a frame that grows to the edges */
+ gsap.fromTo('#how',{clipPath:'inset(6% 4% 0% 4% round 14px)'},{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:'#how',start:'top bottom',end:'top 15%',scrub:true}});
+ ScrollTrigger.create({trigger:'#how',start:'top 60%',end:'bottom 50%',onToggle:s=>{if(s.isActive){setChap('05','Process');body.dataset.theme='dark'}},onLeaveBack:()=>{body.dataset.theme='light';setChap('04','About')}});
+ /* one brass thread runs through the four disciplines; each lights as the line reaches it, and stays lit */
+ const steps=$$('.step'),endRow=$('.thread .end'),rail=$('#railFill').parentNode;
+ const mq=gsap.matchMedia();
+ mq.add('(min-width: 721px)',()=>{
+  const ht=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#how',start:'top top',end:()=>'+='+Math.round(innerHeight*2.2),pin:true,scrub:.5,invalidateOnRefresh:true}});
+  ht.fromTo(rail,{'--fill':0},{'--fill':1,duration:4},0);
+  steps.forEach((st,i)=>ht.fromTo(st,{'--on':i?0:.0001},{'--on':1,duration:.55,ease:'power2.out'},i));
+  ht.fromTo(endRow,{'--on':0},{'--on':1,duration:.4,ease:'power2.out'},3.9);
+ });
+ mq.add('(max-width: 720px)',()=>{
+  gsap.fromTo(rail,{'--fill':0},{'--fill':1,ease:'none',scrollTrigger:{trigger:'#thread',start:'top 70%',end:'bottom 60%',scrub:true}});
+  [...steps,endRow].forEach(st=>gsap.fromTo(st,{'--on':0},{'--on':1,ease:'power2.out',scrollTrigger:{trigger:st,start:'top 78%',end:'top 55%',scrub:true}}));
+ });
+
+ /* scene 7: the end card */
+ const ct=SplitText.create('#ct',{type:'chars,words',mask:'chars'});
+ gsap.from(ct.chars,{yPercent:110,duration:1.1,stagger:{amount:.3,ease:'power2.out'},ease:'expo.out',scrollTrigger:{trigger:'#contact',start:'top 65%',toggleActions:'play none none reverse'}});
+ gsap.from('#contact .lede,#contact .mail,#contact .cl',{y:i=>[16,10,6][i],opacity:0,duration:.9,stagger:{each:.07,ease:'power1.in'},ease:'power3.out',scrollTrigger:{trigger:'#contact',start:'top 55%',toggleActions:'play none none reverse'}});
+ ScrollTrigger.create({trigger:'#contact',start:'top 50%',onToggle:s=>{if(s.isActive){setChap('06','Contact');body.dataset.theme='dark'}}});
+
+ /* one source of truth for the nav: whichever section holds the middle of the screen (the film sets its own) */
+ const ZONES=[['work','light','03','Selected Work'],['about','light','04','About'],['how','dark','05','Process'],['contact','dark','06','Contact']].map(z=>[document.getElementById(z[0]),...z.slice(1)]);
+ const syncTheme=()=>{if(!filmST||scrollY<filmST.end-2)return;let cur=ZONES[0];for(const z of ZONES)if(z[0].getBoundingClientRect().top<=innerHeight*.5)cur=z;body.dataset.theme=cur[1];setChap(cur[2],cur[3])};
+ lenis.on('scroll',syncTheme);addEventListener('scroll',syncTheme,{passive:true});
+ /* reading progress along the top */
+ gsap.to('.prog',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:true}});
+ addEventListener('resize',measure);
+ document.fonts&&document.fonts.ready.then(()=>ScrollTrigger.refresh());
+ render();
+ return()=>{full=false;after.style.transform='';root.classList.remove('full');gsap.ticker.remove(tick);lenis.destroy();lenis=null;filmST=null;removeEventListener('resize',measure)};
+});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go="walk-plain"]');if(g){e.preventDefault();walk.scrollIntoView()}});
+
+/* ---------- project pages ---------- */
+let CASES=null,curK=null,lastFocus=null;
+async function getCases(){return CASES||(CASES=await (await fetch('../cases.json')).json())}
+const caseEl=$('#case'),cIn=$('#cIn');
+function blk(b){
+ if(b.h)return `<h2>${esc(b.h)}</h2>`;if(b.h3)return `<h3>${esc(b.h3)}</h3>`;if(b.p)return `<p>${esc(b.p)}</p>`;
+ if(b.img)return `<figure><img src="../${esc(b.img)}" alt="${esc(b.alt||'')}" loading="lazy"></figure>`;
+ if(b.video)return `<figure><video controls muted playsinline preload="metadata" poster="../p/pav-first.jpg" src="${esc(vidSrc||'../p/pavilion.mp4')}" aria-label="Pavilion Study walkthrough, 8 seconds, no sound"></video></figure>`;
+ if(b.hub)return `<figure><img src="../p/nex2scope-studio-hub.jpg" alt="The Studio Hub start tab" loading="lazy"></figure>`;
+ if(b.cards)return `<div class="cards">${b.cards.map(([h,p])=>`<div><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join('')}</div>`;
+ if(b.stats)return `<div class="stats">${b.stats.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+ if(b.cols)return `<div class="cols">${b.cols.map(([h,li])=>`<div><h4>${esc(h)}</h4><ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+ if(b.ul)return `<ul>${b.ul.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ if(b.steps)return `<ol>${b.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ if(b.note)return `<p class="note">${esc(b.note)}</p>`;
+ if(b.link)return `<p><button class="pill" data-open="${esc(b.link)}">${esc(b.label||'Open')} →</button></p>`;
+ return ''}
+async function openCase(k,push=true){
+ const p=PR[k];if(!p)return;const c=(await getCases())[k]||{};curK=k;
+ const i=KEYS.indexOf(k),nx=KEYS[(i+1)%KEYS.length];
+ cIn.innerHTML=`<header class="chero"><p class="k">${esc(p.k)}</p><h1 id="cTitle">${esc(c.title||p.n)}</h1><p class="lede">${esc(c.lede||'')}</p><div class="tags">${p.t.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+  ${c.proto?`<p class="cproto"><a class="pill solid" href="${esc(c.proto.url)}" target="_blank" rel="noopener">${esc(c.proto.label)} ↗</a></p>`:''}</header>
+  <div class="cimg"><div><img src="../${esc(p.img)}" alt="${esc(p.n)}"></div></div>
+  ${c.details?`<dl class="cdet">${c.details.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}
+  <article class="cbody">${(c.blocks||[]).map(blk).join('')}</article>
+  <div class="cnext"><small>Next project</small><button data-open="${nx}">${esc(PR[nx].n)} →</button></div>`;
+ $('#cCount').textContent=String(i+1).padStart(2,'0')+' / '+String(KEYS.length).padStart(2,'0');
+ const first=!caseEl.classList.contains('open');
+ if(first){lastFocus=document.activeElement;caseEl.classList.add('open');lenis&&lenis.stop()}
+ caseEl.scrollTop=0;
+ /* one entrance per container: the page wipes up and carries its content; only the title, the lead, lands as the wipe settles.
+    stepping with the arrows is frequent, so it swaps without any entrance */
+ if(full&&first){const h=SplitText.create('#cTitle',{type:'words,chars',mask:'chars'});gsap.from(h.chars,{yPercent:110,duration:.9,stagger:{amount:.22,ease:'power2.out'},ease:'expo.out',delay:.42})}
+ $('#cClose').focus({preventScroll:true});
+ if(push)history.pushState({k},'','#work-'+k);
+}
+function closeCase(push=true){if(!caseEl.classList.contains('open'))return;caseEl.classList.remove('open');lenis&&lenis.start();curK=null;
+ if(push)history.pushState({},'',location.pathname+location.search);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
+function stepCase(d){if(!curK)return;const i=KEYS.indexOf(curK);openCase(KEYS[(i+d+KEYS.length)%KEYS.length])}
+$('#cClose').addEventListener('click',()=>closeCase());$('#cPrev').addEventListener('click',()=>stepCase(-1));$('#cNext2').addEventListener('click',()=>stepCase(1));
+addEventListener('keydown',e=>{if(!caseEl.classList.contains('open'))return;if(e.key==='Escape')closeCase();else if(e.key==='ArrowRight'&&!e.target.closest('input,textarea'))stepCase(1);else if(e.key==='ArrowLeft')stepCase(-1)});
+addEventListener('popstate',()=>{const m=location.hash.match(/^#work-(\w+)/);m&&PR[m[1]]?openCase(m[1],false):closeCase(false)});
+{const m=location.hash.match(/^#work-(\w+)/);if(m&&PR[m[1]])openCase(m[1],false)}
+</script>
+</body>
+</html>
