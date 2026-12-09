@@ -15,22 +15,32 @@
   'use strict';
 
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.170.0/three.module.min.js';
+  /* RGBELoader imports 'three' by name: the import map in index.html points it at THREE_URL, so both share one copy */
+  const RGBE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/RGBELoader.js';
+  const HDRI_URL = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr';
 
   /* ---------- 1. config ---------- */
   /* where the TV hangs, in pixels of pav-last.jpg (1280x720): the marble wall left of the first column */
   const IMG = { w: 1280, h: 720 };
-  const WALL = { x: 462, y: 455, w: 236, yaw: -0.34 };
+  /* the photograph's own camera. Its verticals are straight (shift lens), so the principal point sits on the
+     horizon, where the wall's top and bottom lines meet (vanishing point at x -700, y 559). f gives a 24mm view. */
+  const PHOTO = { f: 849, cx: 640, cy: 559 };
+  /* the wall turns away to the left at about 32 degrees; the TV hangs at eye level a little left of its middle */
+  const WALL = { x: 452, y: 448, w: 252, yaw: -0.56 };
+  const COVER = { w: 1024, h: 576 }; /* each cover is composed onto a 16:9 frame this size, never cropped */
   /* scroll lengths, in screen heights */
   const T = { appear: 0.8, per: 0.7, swap: 0.5, exit: 0.55 };
 
   const ss = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const outCubic = t => 1 - Math.pow(1 - t, 3), outQuart = t => 1 - Math.pow(1 - t, 4);
   const cl = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
   const L = (a, b, t) => a + (b - a) * t;
 
   const TV = { LEN: 0, projects: [], failed: false };
   let THREE, R, scene, cam, canvas, host, img, cap, capName, capKind, capNum, capBtn, open;
-  let tv, screen, glow, hand, tvLight, W = 0, H = 0, loading = null, want = 0, shownIdx = -1, panned = false;
+  let tv, screen, glow, halo, shadow, hand, tvLight, U, W = 0, H = 0, loading = null, want = 0, shownIdx = -1, panned = false;
   const tex = [];
+  let WARM, WHITE, tint;
 
   TV.setup = function (o) {
     TV.projects = o.projects; open = o.open; host = o.host; img = o.image; cap = o.caption;
@@ -48,14 +58,17 @@
     canvas = document.createElement('canvas'); canvas.id = 'tvc'; canvas.setAttribute('aria-hidden', 'true');
     host.appendChild(canvas);
     R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
-    R.setPixelRatio(Math.min(devicePixelRatio, 2));
+    R.setPixelRatio(Math.min(devicePixelRatio, 2));          /* sharp on retina, never 3x the pixels on phones */
     R.setClearColor(0x000000, 0);
+    R.outputColorSpace = THREE.SRGBColorSpace;
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
     scene = new THREE.Scene();
-    cam = new THREE.PerspectiveCamera(32, 1, 1, 20000);
+    cam = new THREE.PerspectiveCamera(40, 1, 1, 50000);
+    WARM = new THREE.Color(0xffd9ae); WHITE = new THREE.Color(0xffffff); tint = new THREE.Color();
     tv = createTV(); scene.add(tv);
     hand = createHand(); scene.add(hand);
     createLights();
-    await loadCovers();
+    await Promise.all([loadCovers(), loadEnvironment()]);
     TV.update(want);
   }
 
@@ -63,39 +76,43 @@
   function createTV() {
     const g = new THREE.Group();
     const AR = 9 / 16;
-    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.035, AR + 0.035, 0.03),
-      new THREE.MeshStandardMaterial({ color: 0x0b0a09, roughness: 0.35, metalness: 0.4 }));
-    bezel.position.z = -0.016; g.add(bezel);
+    /* a slim black frame with real depth, so its edge catches the light as the wall turns */
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.03, AR + 0.03, 0.045),
+      new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.32, metalness: 0.55, envMapIntensity: 1.1, transparent: true }));
+    bezel.position.z = -0.023; g.add(bezel);
 
-    screen = new THREE.Mesh(new THREE.PlaneGeometry(1, AR), new THREE.ShaderMaterial({
-      transparent: true,
-      uniforms: {
-        tA: { value: null }, tB: { value: null }, aA: { value: 1 }, aB: { value: 1 },
-        uMix: { value: 0 }, uPower: { value: 0 }, uAlpha: { value: 0 }, uAsp: { value: 16 / 9 }
-      },
-      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `
-        uniform sampler2D tA,tB;uniform float aA,aB,uMix,uPower,uAlpha,uAsp;varying vec2 vUv;
-        vec2 cover(vec2 uv,float ta){vec2 s=uAsp>ta?vec2(1.,ta/uAsp):vec2(uAsp/ta,1.);return (uv-.5)*s+.5;}
-        void main(){
-          float m=uMix;
-          /* the old cover slides out to the left, the new one follows the finger in from the right */
-          vec3 A=texture2D(tA,cover(vUv+vec2(m*.18,0.),aA)).rgb;
-          vec3 B=texture2D(tB,cover(vUv-vec2((1.-m)*.18,0.),aB)).rgb;
-          vec3 c=mix(A,B,smoothstep(.15,.85,m));
-          /* switching on: a bright line opens to the full picture, then settles */
-          float open=smoothstep(.0,.55,uPower);
-          float h=mix(.006,.5,open);
-          float inside=1.-smoothstep(h-.004,h,abs(vUv.y-.5));
-          float flash=smoothstep(0.,.12,uPower)*(1.-smoothstep(.2,.75,uPower));
-          c=c*smoothstep(.25,1.,uPower)+vec3(1.,.96,.9)*flash*1.1;
-          c*=inside;
-          /* glass: a soft vignette and one diagonal sheen */
-          vec2 d=vUv-.5;c*=1.-dot(d,d)*.55;
-          c+=vec3(1.)*.05*smoothstep(.0,.6,1.-abs((vUv.x+vUv.y)-1.25)*3.)*uPower;
-          gl_FragColor=vec4(c,uAlpha);
-        }`
-    }));
+    /* the screen: black glass that reflects the room, and a picture that gives off its own light.
+       emissiveMap carries cover A, tB cover B; the shader adds the crossfade and the switch-on line.
+       toneMapped:false keeps the covers' colours exact instead of passing them through ACES. */
+    const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+    U = { tB: { value: blank }, uMix: { value: 0 }, uPower: { value: 0 } };
+    /* MeshPhysicalMaterial for the clearcoat: a second, sharper reflection layer, like the glass over a panel */
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: 0x030303, roughness: 0.15, metalness: 0, envMapIntensity: 0.55,
+      clearcoat: 0.3, clearcoatRoughness: 0.1,
+      emissive: 0xffffff, emissiveMap: blank, emissiveIntensity: 1, toneMapped: false, transparent: true
+    });
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, U);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D tB;uniform float uMix,uPower;')
+        .replace('#include <emissivemap_fragment>', `
+          #ifdef USE_EMISSIVEMAP
+            vec2 tvUv = vEmissiveMapUv; float m = uMix;
+            /* the old cover slides out to the left, the new one follows the finger in from the right */
+            vec2 uA = tvUv + vec2(m * .18, 0.), uB = tvUv - vec2((1. - m) * .18, 0.);
+            vec3 eA = texture2D(emissiveMap, uA).rgb * step(uA.x, 1.);
+            vec3 eB = texture2D(tB, uB).rgb * step(0., uB.x);
+            vec3 e = mix(eA, eB, smoothstep(.15, .85, m));
+            /* switching on: a bright line opens to the full picture, then settles */
+            float open = smoothstep(0., .55, uPower), h = mix(.006, .5, open);
+            float inside = 1. - smoothstep(h - .004, h, abs(tvUv.y - .5));
+            float flash = smoothstep(0., .12, uPower) * (1. - smoothstep(.2, .75, uPower));
+            e = (e * smoothstep(.25, 1., uPower) + vec3(1., .96, .9) * flash * 1.1) * inside;
+            totalEmissiveRadiance *= e;
+          #endif`);
+    };
+    screen = new THREE.Mesh(new THREE.PlaneGeometry(1, AR), mat);
     screen.position.z = 0.001; g.add(screen);
 
     /* warm light falling on the marble around the screen */
@@ -110,6 +127,34 @@
       blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor
     }));
     glow.position.z = -0.05; g.add(glow);
+
+    /* bloom, done in the scene instead of a post pass: a soft additive halo just over the screen, tinted
+       with the colour of the cover on it. A real bloom pass would need an opaque canvas (it would hide the
+       photo behind) and a full-screen blur every frame on phones. */
+    const hc = document.createElement('canvas'); hc.width = 512; hc.height = 320;
+    const hx = hc.getContext('2d'), canBlurH = 'filter' in CanvasRenderingContext2D.prototype;
+    if (canBlurH) hx.filter = 'blur(22px)';
+    hx.fillStyle = 'rgba(255,255,255,.9)'; hx.fillRect(66, 52, 380, 216);
+    if (!canBlurH) { const t = document.createElement('canvas'); t.width = 32; t.height = 20; t.getContext('2d').drawImage(hc, 0, 0, 32, 20); hx.clearRect(0, 0, 512, 320); hx.drawImage(t, 0, 0, 512, 320); }
+    halo = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.85), new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(hc), transparent: true, depthWrite: false, opacity: 0, toneMapped: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor
+    }));
+    halo.position.z = 0.004; halo.renderOrder = 2; g.add(halo);
+
+    /* the shadow it casts on the marble: the cove light is above, so it falls just below the frame */
+    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 320;
+    const y = sc.getContext('2d'), canBlur = 'filter' in CanvasRenderingContext2D.prototype; if (canBlur) y.filter = 'blur(18px)';
+    y.fillStyle = 'rgba(0,0,0,.85)'; y.fillRect(70, 62, 372, 210);
+    if (!canBlur) { /* no canvas blur (older Safari): soften by down- and up-sampling */
+      const t = document.createElement('canvas'); t.width = 32; t.height = 20; const tx = t.getContext('2d');
+      tx.drawImage(sc, 0, 0, 32, 20); y.clearRect(0, 0, 512, 320); y.imageSmoothingQuality = 'high'; y.drawImage(t, 0, 0, 512, 320);
+    }
+    shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.89), new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, opacity: 0, color: 0x000000
+    }));
+    shadow.position.set(0.012, -0.035, -0.047); g.add(shadow);
     g.rotation.y = WALL.yaw;
     return g;
   }
@@ -117,7 +162,7 @@
   /* ---------- 3. the hand: a plain clay hand, index finger out; origin is the fingertip ---------- */
   function createHand() {
     const g = new THREE.Group();
-    const clay = new THREE.MeshStandardMaterial({ color: 0xf1e4d2, roughness: 0.55, metalness: 0 });
+    const clay = new THREE.MeshStandardMaterial({ color: 0xf1e4d2, roughness: 0.55, metalness: 0, envMapIntensity: 0.8 });
     const cap = (r, len, x, y, z, rx = 0, rz = 0) => {
       const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 8, 20), clay);
       m.position.set(x, y, z); m.rotation.set(rx, 0, rz); g.add(m); return m;
@@ -135,16 +180,65 @@
   }
 
   function createLights() {
-    scene.add(new THREE.HemisphereLight(0xfff0de, 0x6a4c33, 1.6));
-    const key = new THREE.DirectionalLight(0xffd7a8, 2.2); key.position.set(-1, 1.2, 1.5); scene.add(key);
+    scene.add(new THREE.HemisphereLight(0xfff0de, 0x6a4c33, 0.7));
+    const key = new THREE.DirectionalLight(0xffc98f, 1.6); key.position.set(-1, 1.2, 1.5); scene.add(key);
     tvLight = new THREE.PointLight(0xf4f1ff, 0, 0, 0); scene.add(tvLight); /* the screen lights the hand */
   }
 
+  /* covers: composed onto a 16:9 frame (picture whole, sides filled with a dark blur of itself),
+     then mipmapped, trilinear and with the GPU's highest anisotropy so the angled screen stays sharp */
   async function loadCovers() {
-    const ld = new THREE.TextureLoader();
-    await Promise.all(TV.projects.map((p, i) => new Promise(res => ld.load(p.img, t => {
-      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.asp = t.image.width / t.image.height; tex[i] = t; res();
-    }, undefined, res))));
+    const maxAniso = R.capabilities.getMaxAnisotropy();
+    await Promise.all(TV.projects.map((p, i) => new Promise(res => {
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => {
+        const t = new THREE.CanvasTexture(compose(im));
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+        t.anisotropy = maxAniso; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+        t.userData.avg = avgColour(im);
+        R.initTexture(t); tex[i] = t; res();          /* upload now, not on the first swap */
+      };
+      im.onerror = res; im.src = p.img;
+    })));
+  }
+  function avgColour(im) {
+    const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d');
+    x.drawImage(im, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
+    return new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace);
+  }
+  function compose(im) {
+    const c = document.createElement('canvas'); c.width = COVER.w; c.height = COVER.h;
+    const x = c.getContext('2d'), iw = im.naturalWidth, ih = im.naturalHeight;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    const t = document.createElement('canvas'); t.width = 48; t.height = 27; t.getContext('2d').drawImage(im, 0, 0, 48, 27);
+    x.drawImage(t, -40, -24, COVER.w + 80, COVER.h + 48);               /* blurred fill */
+    x.fillStyle = 'rgba(8,8,10,.55)'; x.fillRect(0, 0, COVER.w, COVER.h);
+    const s = Math.min(COVER.w / iw, COVER.h / ih), w = iw * s, h = ih * s;
+    x.drawImage(im, (COVER.w - w) / 2, (COVER.h - h) / 2, w, h);        /* the cover itself, whole */
+    return c;
+  }
+
+  /* image based lighting: a small studio HDRI, prefiltered by PMREM into the roughness levels the materials read.
+     If it cannot load, a warm room built in the scene stands in, so nothing turns black. */
+  async function loadEnvironment() {
+    const pm = new THREE.PMREMGenerator(R);
+    try {
+      const { RGBELoader } = await import(RGBE_URL);
+      const hdr = await new RGBELoader().loadAsync(HDRI_URL);
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      scene.environment = pm.fromEquirectangular(hdr).texture; hdr.dispose();
+    } catch (e) {
+      console.warn('tv hdri, using the built-in room', e);
+      const es = new THREE.Scene(), box = (w, h, c, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; es.add(m); };
+      es.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: 0x40342a, side: THREE.BackSide })));
+      box(8, 4, 0xfff1de, 0, 4, -9.5); box(6, 3, 0xffe1bd, 9.5, 2, 0, -Math.PI / 2); box(20, 1, 0xffb766, 0, -0.5, 9.5, Math.PI);
+      scene.environment = pm.fromScene(es, 0.04).texture;
+    }
+    /* the studio is neutral and bright; the pavilion is amber at night: keep it a reflection, not a light source */
+    scene.environmentIntensity = 0.6;
+    scene.environmentRotation.set(0, 2.2, 0);
+    pm.dispose();
   }
 
   /* ---------- 4. layout: pixel units, (0,0) at the screen centre ---------- */
@@ -152,8 +246,17 @@
     const w = host.clientWidth, h = host.clientHeight;
     if (w === W && h === H) return; W = w; H = h;
     R.setSize(W, H, false);
-    cam.aspect = W / H; cam.position.set(0, 0, H / 2 / Math.tan(cam.fov * Math.PI / 360)); cam.lookAt(0, 0, 0);
-    cam.updateProjectionMatrix();
+  }
+  /* put the 3D camera where the photograph's camera was: same focal length (in screen pixels) and the same
+     principal point, through a view offset. A point on the z=0 plane then lands 1:1 in screen pixels, measured
+     from the photo's principal point, and the TV's edges converge exactly like the wall's. */
+  function matchPhotoCamera(C) {
+    const px = C.ox + PHOTO.cx * C.s, py = C.oy + PHOTO.cy * C.s, D = PHOTO.f * C.s;
+    const FW = 2 * Math.max(px, W - px), FH = 2 * Math.max(py, H - py);
+    cam.fov = 2 * Math.atan(FH / 2 / D) * 180 / Math.PI; cam.aspect = FW / FH;
+    cam.position.set(0, 0, D); cam.lookAt(0, 0, 0); cam.near = D * 0.05; cam.far = D * 20;
+    cam.setViewOffset(FW, FH, FW / 2 - px, FH / 2 - py, W, H);
+    return { px, py };
   }
   /* object-fit:cover with a horizontal object-position, as the <img> draws it */
   function coverMap(posX) {
@@ -175,7 +278,7 @@
     if (!R || TV.failed) return;
     resize();
     const n = TV.projects.length, u = p * TV.LEN, endU = T.appear + n * T.per;
-    const a = ss(cl(u, 0, T.appear)), x = ss(cl(u, endU, TV.LEN));
+    const t = cl(u, 0, T.appear), a = ss(t), x = ss(cl(u, endU, TV.LEN));
 
     /* which cover, and how far through a swap: swaps sit on the boundaries between projects */
     const q = (u - T.appear) / T.per, half = T.swap / T.per / 2, k = Math.round(q), d = q - k;
@@ -187,24 +290,32 @@
     /* camera pan in the photograph, so the wall is in view on a phone */
     const pan = L(0.5, panTarget(), ss(a * (1 - x)));
     img.style.objectPosition = (pan * 100).toFixed(2) + '% 50%'; panned = true;
-    const C = coverMap(pan), sx = C.ox + WALL.x * C.s, sy = C.oy + WALL.y * C.s, sw = WALL.w * C.s;
+    const C = coverMap(pan), P0 = matchPhotoCamera(C);
+    const sx = C.ox + WALL.x * C.s, sy = C.oy + WALL.y * C.s, sw = WALL.w * C.s;
 
-    /* TV: fade + slight scale in, power on, power off at the end */
-    tv.position.set(sx - W / 2, H / 2 - sy, 0);
-    const sc = sw * L(0.92, 1, a) * (1 - 0.03 * x);
+    /* TV entrance: it fades in fast and eases out, grows the last 3.5% while settling 0.6% of its width up,
+       and only switches on once it is fully there. The exit runs the other way: picture off, then the frame. */
+    const fade = outCubic(cl(t, 0, 0.5)), grow = outQuart(cl(t, 0, 0.75));
+    tv.position.set(sx - P0.px, P0.py - sy - (1 - grow) * sw * 0.006, 0);
+    const sc = sw * L(0.965, 1, grow) * (1 - 0.02 * x);
     tv.scale.set(sc, sc, sc);
-    const power = cl(a, 0.3, 1) * (1 - cl(x, 0, 0.6));
-    const alpha = cl(a, 0, 0.35) * (1 - cl(x, 0.45, 1));
-    const U = screen.material.uniforms;
-    U.tA.value = tex[from] || tex[0]; U.tB.value = tex[to] || tex[0];
-    U.aA.value = U.tA.value ? U.tA.value.userData.asp : 1; U.aB.value = U.tB.value ? U.tB.value.userData.asp : 1;
-    U.uMix.value = from === to ? 0 : texMix; U.uPower.value = power; U.uAlpha.value = alpha;
-    tv.children[0].material.transparent = true; tv.children[0].material.opacity = alpha;
-    glow.material.opacity = power * 0.9;
+    const power = ss(cl(t, 0.4, 1)) * (1 - ss(cl(x, 0, 0.55)));
+    const alpha = fade * (1 - outCubic(cl(x, 0.45, 1)));
+    const sm = screen.material;
+    sm.emissiveMap = tex[from] || tex[0] || sm.emissiveMap; U.tB.value = tex[to] || tex[0] || U.tB.value;
+    U.uMix.value = from === to ? 0 : texMix; U.uPower.value = power; sm.opacity = alpha;
+    tv.children[0].material.opacity = alpha;
+    shadow.material.opacity = alpha * 0.5;
+    glow.material.opacity = power * 0.7;
+    /* the halo and the light on the wall take the colour of what is on screen, blending through a swap */
+    const cA = (tex[from] && tex[from].userData.avg) || WARM, cB = (tex[to] && tex[to].userData.avg) || WARM;
+    tint.copy(cA).lerp(cB, from === to ? 0 : texMix);
+    halo.material.color.copy(tint).lerp(WHITE, 0.35); halo.material.opacity = power * 0.32 * alpha;
+    glow.material.color.copy(WARM).lerp(tint, 0.45);
     const tvW = new THREE.Vector3(); tv.localToWorld(tvW.set(0, 0, 0.25)); tvLight.position.copy(tvW); tvLight.intensity = power * 1.6;
 
     /* hand: rises in beside the screen, swipes across it at every change, drops away at the end */
-    const AR = 9 / 16, rest = [0.64, -AR * 0.78, 0.9], touchR = [0.34, -0.04, 0.03], touchL = [-0.3, -0.02, 0.03];
+    const AR = 9 / 16, rest = [0.92, -AR * 0.8, 0.35], touchR = [0.34, -0.04, 0.03], touchL = [-0.3, -0.02, 0.03];
     let P;
     if (from === to) P = rest;
     else if (m < 0.35) P = lerp3(rest, touchR, ss(m / 0.35));
@@ -214,7 +325,7 @@
     const drop = (1 - cl(a, 0.35, 1)) + x;
     tip.y -= ss(Math.min(1, drop)) * H * 0.75;
     hand.position.copy(tip);
-    hand.scale.setScalar(sw * 0.3);
+    hand.scale.setScalar(sw * 0.27);
     hand.rotation.set(-0.25, 0.2, from === to ? 0.42 : L(0.42, 0.62, Math.sin(m * Math.PI)));
     hand.visible = drop < 1;
 
