@@ -75,6 +75,15 @@ body.light .top .pill.solid,.light-ctx .pill.solid{background:var(--ink);color:#
 #cap::before{content:"";position:absolute;z-index:-1;left:calc(-1*max(5vw,20px));right:calc(-1*max(5vw,20px));bottom:calc(-1*max(5vh,24px));height:calc(100% + 22vh);background:linear-gradient(to top,rgba(10,10,12,.72),rgba(10,10,12,0));pointer-events:none}
 #cap small{color:rgba(243,241,238,.85)!important}
 #cap small{font-size:13px;color:var(--lmute)}
+#tvc{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;pointer-events:none}
+#tvcap{position:absolute;z-index:9;left:max(5vw,20px);right:max(5vw,20px);bottom:max(5vh,24px);opacity:0;visibility:hidden;pointer-events:none;color:#f3f1ee;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+#tvcap::before{content:"";position:absolute;z-index:-1;left:calc(-1*max(5vw,20px));right:calc(-1*max(5vw,20px));bottom:calc(-1*max(5vh,24px));height:calc(100% + 18vh);background:linear-gradient(to top,rgba(10,10,12,.7),rgba(10,10,12,0));pointer-events:none}
+#tvcap small{font-size:13px;color:rgba(243,241,238,.8)}
+#tvcap h2{font-size:clamp(30px,3.6vw,56px);margin:6px 0 14px;max-width:14em}
+#tvcap .tvrow{display:flex;align-items:center;gap:16px}
+#tvcap .tvnum{font-size:13px;font-variant-numeric:tabular-nums;color:rgba(243,241,238,.7)}
+#tvcap.live button{pointer-events:auto}
+.simple #tvcap{display:none}
 #cap h2{font-size:clamp(34px,4.2vw,64px);margin:6px 0 16px;max-width:12em}
 #tbar{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--lmute);font-variant-numeric:tabular-nums;max-width:520px}
 #tbar i{flex:1;height:2px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;position:relative}
@@ -374,6 +383,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,18px) 92px;color:va
    <img id="pvLast" src="p/pav-last.jpg" alt="">
   </div>
   <div id="cap" aria-hidden="true"><small>Rendering &amp; Motion · Pavilion Study</small><h2>A space you can step into.</h2><div id="tbar"><span id="tnow">0:00</span><i><b id="tfill"></b></i><span>0:08</span></div></div>
+  <div id="tvcap"><small></small><h2></h2><div class="tvrow"><span class="tvnum"></span><button class="pill solid" type="button">Open project</button></div></div>
   <div id="hint" aria-hidden="true"><i></i>Scroll to enter</div>
  </div>
 </section>
@@ -434,6 +444,7 @@ footer{border-top:1px solid var(--line);padding:22px max(5vw,18px) 92px;color:va
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="tv-pavilion.js"></script>
 <script>
 {
 /* ============================================================
@@ -498,9 +509,12 @@ function drawFrame(i){i=Math.max(0,Math.min(N-1,i|0));let j=i;while(j>=0&&!(FR[j
 /* ---------- layout ---------- */
 const root=document.body,stage=$('#stage'),intro=$('#intro'),vp=$('#vp'),vedge=$('#vedge'),pv=$('#pv'),pvFirst=$('#pvFirst'),pvLast=$('#pvLast'),amb=$('#amb'),shade=$('#shade'),cap=$('#cap'),hint=$('#hint'),tfill=$('#tfill'),tnow=$('#tnow');
 let vw=innerWidth,vh=innerHeight,V0,V1,full=false,st=null,tl=null;
-const S={intro:0,g:0,f:0,enter:0,walk:0,shrink:0};
+const S={intro:0,g:0,f:0,enter:0,walk:0,tv:0,shrink:0};
 /* the scroll length of each act, in screen heights; the shrink act must stay 1 so the gallery rises with it */
-const ACT={film:2.4,enter:1,walk:4,hold:.3,shrink:1},TOTAL=ACT.film+ACT.enter+ACT.walk+ACT.hold+ACT.shrink,WALK0=ACT.film+ACT.enter;
+/* the TV on the marble wall: the product projects, swiped through by a hand (tv-pavilion.js) */
+const TVP=window.PavilionTV;
+TVP.setup({projects:ORDER.filter(k=>PR[k].k!=='Practice').map(k=>({key:k,name:PR[k].n,kind:PR[k].k,img:PR[k].img})),open:k=>openCase(k),host:pv,image:pvLast,caption:$('#tvcap')});
+const ACT={film:2.4,enter:1,walk:4,hold:.3,tv:TVP.LEN,shrink:1},TOTAL=ACT.film+ACT.enter+ACT.walk+ACT.hold+ACT.tv+ACT.shrink,WALK0=ACT.film+ACT.enter;
 const isPortrait=()=>innerWidth<760||innerHeight>innerWidth*1.15;
 function measure(){vw=innerWidth;vh=innerHeight;
  let s0;if(isPortrait()){root.classList.add('port');const ib=intro.offsetTop+intro.offsetHeight,room=vh-ib-28;s0=Math.max(150,Math.min(vw-40,room,620));V0={x:(vw-s0)/2,y:ib+Math.max(14,(room-s0)/2),w:s0,h:s0}}
@@ -545,6 +559,8 @@ function render(){if(!full)return;
  pavCard.querySelector('.cm').style.opacity=ss(cl(s,.6,1)).toFixed(3);
  pavImg.style.opacity=done?1:0;stage.style.visibility=done?'hidden':'visible';
  root.classList.toggle('light',s>.5);
+ /* act 3b: the TV */
+ if(w>.35)TVP.preload();TVP.update(s>0||done?0:S.tv);
 }
 
 /* ---------- one reversible timeline, pinned and scrubbed ---------- */
@@ -554,10 +570,11 @@ function buildFull(){
  tl=gsap.timeline({defaults:{ease:'none'},onUpdate:render});
  tl.to(S,{intro:1,duration:.6},0).to(S,{g:1,duration:1.1},.1).to(S,{f:HAND,duration:ACT.film},0)
    .to(S,{enter:1,duration:ACT.enter},ACT.film).to(S,{walk:1,duration:ACT.walk},WALK0)
-   .to(S,{shrink:1,duration:ACT.shrink},WALK0+ACT.walk+ACT.hold);
+   .to(S,{tv:1,duration:ACT.tv},WALK0+ACT.walk+ACT.hold)
+   .to(S,{shrink:1,duration:ACT.shrink},WALK0+ACT.walk+ACT.hold+ACT.tv);
  st=ScrollTrigger.create({trigger:'#story',start:'top top',end:()=>'+='+Math.round(TOTAL*innerHeight),pin:stage,pinSpacing:true,scrub:.35,animation:tl,invalidateOnRefresh:true,onRefresh:()=>{measure();render()}});
  render();
- return()=>{full=false;root.classList.remove('full','light');st&&st.kill(true);tl&&tl.kill();st=tl=null;
+ return()=>{full=false;TVP.update(0);root.classList.remove('full','light');st&&st.kill(true);tl&&tl.kill();st=tl=null;
   for(const el of [intro,vp,pv,cap,hint,shade,amb,stage,pavImg,pavCard.querySelector('.cm'),...gCards])el.removeAttribute('style');pvFirst.style.opacity=1;pvLast.style.opacity=0;vid.style.opacity=0}
 }
 function buildSimple(){root.classList.add('simple');loadVideo();hubScale();return()=>root.classList.remove('simple')}
