@@ -266,7 +266,7 @@ button.dt:active{transform:scale(.97)}
   <div class="zoom" id="zoom">
    <img class="plate plate-h1" src="../p/pav-first.jpg" alt="" fetchpriority="high" decoding="async">
    <img class="plate plate-s2" id="plateS2" src="../p/pav-last.jpg" alt="" decoding="async">
-   <canvas class="cam" id="cam" width="1280" height="720"></canvas>
+   <canvas class="cam" id="cam" width="1600" height="900"></canvas>
   </div>
  </div>
  <div class="shade"></div>
@@ -386,9 +386,9 @@ function heroIn({ui=0,word=0,first=false}={}){
 
 /* ---------- the camera: two takes cut into frames once, then played at any speed, either way.
    WALK goes from outside to inside; DEEP starts where WALK ends and carries on to the lit marble wall ---------- */
-const CW=1280,CH=720;
+const CW=1600,CH=900;
 const FS=(src)=>({src,n:192,blobs:[],bmp:new Map(),inflight:0,ready:false});
-const CAMF=FS('../p/pav-walk.mp4'),DEEP=FS('../p/pav-deep.mp4');let drawnKey='';
+const CAMF=FS('../p/pav-walk-hd.mp4'),DEEP=FS('../p/pav-deep-hd.mp4');let drawnKey='';
 async function cutFrames(F){
  try{
   const blob=await (await fetch(F.src)).blob();
@@ -397,7 +397,7 @@ async function cutFrames(F){
   const c=document.createElement('canvas');c.width=CW;c.height=CH;const cx=c.getContext('2d');
   const seek=t=>new Promise(ok=>{if(Math.abs(v.currentTime-t)<.001)return ok();v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
   const d=v.duration;
-  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,CW,CH);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93))}
+  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,CW,CH);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
   F.ready=F.blobs.length===F.n&&F.blobs.every(Boolean);URL.revokeObjectURL(v.src);
  }catch(e){console.warn('camera frames unavailable, using a fallback',e)}
 }
