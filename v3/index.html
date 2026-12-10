@@ -384,32 +384,42 @@ function heroIn({ui=0,word=0,first=false}={}){
  [730,870,970,1000].forEach((d,i)=>A(H.caps[i],[{transform:'translateY(100%)'},{transform:'none'}],{duration:220,delay:ui+d,easing:COUT}));
 }
 
-/* ---------- the camera: the walkthrough cut into frames once, then played at any speed, either way ---------- */
-const CAMF={n:96,blobs:[],bmp:new Map(),inflight:0,ready:false,drawn:-1};
-async function buildFrames(){
+/* ---------- the camera: two takes cut into frames once, then played at any speed, either way.
+   WALK goes from outside to inside; DEEP starts where WALK ends and carries on to the lit marble wall ---------- */
+const FS=(src)=>({src,n:96,blobs:[],bmp:new Map(),inflight:0,ready:false});
+const CAMF=FS('../p/pav-walk.mp4'),DEEP=FS('../p/pav-deep.mp4');let drawnKey='';
+async function cutFrames(F){
  try{
-  const blob=await (await fetch('../p/pavilion.mp4')).blob();
+  const blob=await (await fetch(F.src)).blob();
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(blob);
   await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true})});
   const c=document.createElement('canvas');c.width=960;c.height=540;const cx=c.getContext('2d');
   const seek=t=>new Promise(ok=>{if(Math.abs(v.currentTime-t)<.001)return ok();v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
   const d=v.duration;
-  for(let i=0;i<CAMF.n;i++){await seek(Math.min(d-.04,i/(CAMF.n-1)*d));cx.drawImage(v,0,0,960,540);CAMF.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
-  CAMF.ready=CAMF.blobs.length===CAMF.n&&CAMF.blobs.every(Boolean);URL.revokeObjectURL(v.src);
- }catch(e){console.warn('camera frames unavailable, using a crossfade',e)}
+  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,960,540);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
+  F.ready=F.blobs.length===F.n&&F.blobs.every(Boolean);URL.revokeObjectURL(v.src);
+ }catch(e){console.warn('camera frames unavailable, using a fallback',e)}
 }
-function want(i){if(i<0||i>=CAMF.n||CAMF.bmp.has(i)||!CAMF.blobs[i]||CAMF.inflight>=4)return;CAMF.bmp.set(i,null);CAMF.inflight++;
- createImageBitmap(CAMF.blobs[i]).then(b=>CAMF.bmp.set(i,b),()=>CAMF.bmp.delete(i)).finally(()=>CAMF.inflight--)}
-function trim(at){if(CAMF.bmp.size<=24)return;for(const [k,b] of CAMF.bmp)if(b&&Math.abs(k-at)>10){b.close();CAMF.bmp.delete(k)}}
-function drawNear(i,dir){for(let j=i;j>=0&&j<CAMF.n;j-=dir){const b=CAMF.bmp.get(j);if(b){if(j!==CAMF.drawn){g.drawImage(b,0,0,960,540);CAMF.drawn=j}return}}}
-function runCamera(fwd,delay,dur){return new Promise(done=>{
- if(!CAMF.ready||RM){setTimeout(()=>{plateS2.style.transition=RM?'none':`opacity ${dur}ms ${COUT}`;plateS2.style.opacity=fwd?1:0},delay);setTimeout(done,delay+(RM?0:dur));return}
- const n=CAMF.n,dir=fwd?1:-1,from=fwd?0:n-1;for(let k=0;k<8;k++)want(from+k*dir);
- setTimeout(()=>{plateS2.style.transition='none';drawNear(from,dir);stage.classList.add('cam-on');const t0=performance.now();
-  const step=now=>{const x=Math.min(1,(now-t0)/dur),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,i=Math.round((fwd?e:1-e)*(n-1));
-   for(let k=0;k<7;k++)want(i+k*dir);trim(i);drawNear(i,dir);
-   if(x<1)requestAnimationFrame(step);else{plateS2.style.opacity=fwd?1:0;if(!fwd)stage.classList.remove('cam-on');done()}};
+async function buildFrames(){await cutFrames(CAMF);await cutFrames(DEEP)}
+function want(F,i){if(i<0||i>=F.n||F.bmp.has(i)||!F.blobs[i]||F.inflight>=4)return;F.bmp.set(i,null);F.inflight++;
+ createImageBitmap(F.blobs[i]).then(b=>F.bmp.set(i,b),()=>F.bmp.delete(i)).finally(()=>F.inflight--)}
+function trim(F,at){if(F.bmp.size<=24)return;for(const [k,b] of F.bmp)if(b&&Math.abs(k-at)>10){b.close();F.bmp.delete(k)}}
+function drawNear(F,i,dir){for(let j=i;j>=0&&j<F.n;j-=dir||1){const b=F.bmp.get(j);if(b){const key=F.src+j;if(key!==drawnKey){g.drawImage(b,0,0,960,540);drawnKey=key}return}}}
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+/* play a take from one point to another (0 to 1), easing in and out */
+let scrubId=0;
+function scrub(F,from,to,delay,dur){return new Promise(done=>{
+ const n=F.n,a=Math.round(from*(n-1)),z=Math.round(to*(n-1)),dir=Math.sign(z-a)||1;for(let k=0;k<8;k++)want(F,a+k*dir);
+ setTimeout(()=>{const my=++scrubId;drawNear(F,a,dir);stage.classList.add('cam-on');const t0=performance.now();
+  /* a newer move takes the camera over */
+  const step=now=>{if(my!==scrubId)return done();const x=Math.min(1,(now-t0)/dur),i=Math.round(a+(z-a)*io(x));
+   for(let k=0;k<7;k++)want(F,i+k*dir);trim(F,i);drawNear(F,i,dir);
+   if(x<1)requestAnimationFrame(step);else done()};
   requestAnimationFrame(step)},delay)})}
+function runCamera(fwd,delay,dur){
+ if(!CAMF.ready||RM)return new Promise(done=>{setTimeout(()=>{plateS2.style.transition=RM?'none':`opacity ${dur}ms ${COUT}`;plateS2.style.opacity=fwd?1:0},delay);setTimeout(done,delay+(RM?0:dur))});
+ setTimeout(()=>plateS2.style.transition='none',delay);
+ return scrub(CAMF,fwd?0:1,fwd?1:0,delay,dur).then(()=>{plateS2.style.opacity=fwd?1:0;if(!fwd)stage.classList.remove('cam-on')})}
 
 /* ---------- the rail of projects ---------- */
 const rail=$('#rail');let page=0;
@@ -467,7 +477,12 @@ let step=0;
 const LAST=5,chOf=s=>s===0?0:s===LAST?2:1;
 /* steps: 0 about · 1–4 the four disciplines · 5 contact. the camera keeps walking toward the lit wall */
 const DOLLY=[[1.12,0,0],[1.17,-1,-.4],[1.19,-1.5,-.5],[1.21,-2,-.6],[1.23,-2.5,-.7],[1.32,-3.2,-1]];
-function dolly(s,dur){const t=s<0?'none':`scale(${DOLLY[s][0]}) translate3d(${DOLLY[s][1]}%,${DOLLY[s][2]}%,0)`;
+/* where each step stands along the deep take (0 = where the walk ended, 1 = at the marble wall) */
+const DEEPAT=[.2,.38,.5,.62,.74,1];let deepAt=0;
+function dolly(s,dur){
+ if(DEEP.ready&&!RM){const to=s<0?0:DEEPAT[s];scrub(DEEP,deepAt,to,0,Math.max(dur,900));deepAt=to;
+  zoom.style.transition=`transform ${dur}ms cubic-bezier(.65,0,.35,1)`;zoom.style.transform=s<0?'none':'scale(1.04)';return}
+ const t=s<0?'none':`scale(${DOLLY[s][0]}) translate3d(${DOLLY[s][1]}%,${DOLLY[s][2]}%,0)`;
  zoom.style.transition=RM?'none':`transform ${dur}ms cubic-bezier(.65,0,.35,1)`;zoom.style.transform=t}
 function fade(el,a,b,dur,delay=0){A(el,[{opacity:a},{opacity:b}],{duration:dur,delay,easing:'linear'})}
 function setDisc(d,anim){S3.dbtn.forEach((b,i)=>{b.classList.toggle('on',i===d);b.setAttribute('aria-current',i===d?'true':'false')});
@@ -504,7 +519,7 @@ function toAbout(s=0){if(busy)return;if(state===3){goStep(s);return}
  }else{
   /* from outside: the title drops away, the camera walks in, and keeps going */
   heroOut();runCamera(true,700,2400);fade(S3.shade2,0,1,900,2200);fade(S3.shade3,0,1,1200,2500);
-  setTimeout(()=>dolly(s,1800),2900);chIn(chOf(s),2900);
+  setTimeout(()=>dolly(s,1800),3150);chIn(chOf(s),2900);
   setTimeout(()=>{stage.classList.add('is-s3');busy=false},3700);
  }}
 function backToWork(){if(busy)return;settle();busy=true;const c=chOf(step);state=1;setHash();stage.classList.add('show2');
@@ -516,8 +531,8 @@ function backToWork(){if(busy)return;settle();busy=true;const c=chOf(step);state
 function aboutToHero(){settle();busy=true;const c=chOf(step);state=0;setHash();
  if(RM){stage.classList.remove('show3','is-s3','show2','is-s2','cam-on');S3.ch.forEach(x=>x.classList.remove('on'));plateS2.style.opacity=0;S3.shade2.style.opacity=0;S3.shade3.style.opacity=0;dolly(-1,0);busy=false;return}
  chOut(c,-1);fade(S3.shade3,1,0,700);fade(S3.shade2,1,0,600,300);dolly(-1,1200);stage.classList.remove('is-s3');
- runCamera(false,900,2400);heroIn({ui:1600,word:2700});
- setTimeout(()=>{busy=false;if(state===0)stage.classList.remove('show3')},4000)}
+ runCamera(false,1250,2400);heroIn({ui:1800,word:2900});
+ setTimeout(()=>{busy=false;if(state===0)stage.classList.remove('show3')},4300)}
 S3.chap.forEach(b=>b.addEventListener('click',()=>toAbout(+b.dataset.step)));
 S3.dbtn.forEach((b,i)=>{b.addEventListener('click',()=>goStep(i+1));
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&state===3&&chOf(step)===1&&step!==i+1&&!busy){step=i+1;dolly(step,1100);setDisc(i,true)}})});
