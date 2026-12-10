@@ -38,7 +38,7 @@ img,canvas{display:block}
 .cam{opacity:0}
 .cam-on .cam{opacity:1}
 /* the foreground: the same exterior plate, cut along the brass canopy, so the name sits behind the roof */
-.fg{clip-path:polygon(100% 13.9%,93.75% 16.4%,85.9% 18.9%,78.1% 21.7%,70.3% 24.6%,62.5% 27.9%,54.7% 32.1%,48.4% 35.8%,43.75% 39.6%,41.8% 43.1%,41.25% 47.2%,42.2% 52.1%,43.75% 54.9%,35.2% 56.25%,29.7% 57.6%,27.5% 60%,0 78%,0 100%,100% 100%);pointer-events:none}
+.fg{clip-path:polygon(100.00% 15.14%,93.75% 15.97%,89.06% 17.36%,84.38% 18.47%,79.69% 19.86%,75.00% 21.25%,70.31% 23.75%,66.41% 24.86%,64.06% 25.83%,61.72% 26.94%,59.38% 28.06%,57.03% 29.31%,54.69% 30.69%,52.34% 32.36%,50.00% 33.89%,47.66% 35.97%,44.92% 39.17%,42.97% 42.36%,41.88% 45.83%,42.03% 50.28%,43.12% 53.89%,44.14% 55.28%,40.62% 60.69%,35.94% 61.67%,31.25% 63.06%,27.97% 64.17%,0.00% 81.94%,0.00% 100.00%,100.00% 100.00%);pointer-events:none}
 .word{position:absolute;left:2.6cqw;top:21.5%;font:800 19.6cqw/.8 "Inter Tight",sans-serif;letter-spacing:-.055em;color:var(--light);white-space:nowrap;pointer-events:none;user-select:none}
 .word i{display:inline-block;font-style:normal}
 .cam-on .fg,.cam-on .word{visibility:hidden}
@@ -104,8 +104,10 @@ img,canvas{display:block}
 .card.end::after{display:none}
 .card.end b{font:800 calc(40 * var(--u))/.9 "Inter Tight",sans-serif;letter-spacing:-.045em}
 .card.end small{color:var(--t62);font-size:max(11px,calc(12.5 * var(--u)));margin-top:10px}
-.card:active{transform:scale(.985)}
-@media (hover:hover) and (pointer:fine){.card:hover .img{transform:scale(1.05);filter:brightness(1.06)}.card.end:hover{background:#231c16}}
+.card:not(.soon):active{transform:scale(.985)}
+.card .tag{position:absolute;z-index:2;top:calc(10 * var(--u));right:calc(12 * var(--u));padding:5px 10px;border-radius:999px;background:rgba(14,13,12,.72);border:1px solid rgba(237,227,218,.28);font-size:max(11px,calc(11.5 * var(--u)));letter-spacing:.06em;text-transform:uppercase;color:var(--light);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card.soon{cursor:default}.card.soon .img{filter:saturate(.55) brightness(.72)}
+@media (hover:hover) and (pointer:fine){.card:not(.soon):hover .img{transform:scale(1.05);filter:brightness(1.06)}.card.end:hover{background:#231c16}}
 
 /* ---------- project pages and About: a dark room that wipes up over the stage ---------- */
 #case{position:fixed;inset:0;z-index:20;background:#0f0f11;color:var(--light);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;clip-path:inset(100% 0 0 0);transition:clip-path .9s var(--ease-io),visibility 0s .9s}
@@ -158,10 +160,11 @@ img,canvas{display:block}
 
 /* ---------- phones and portrait screens ---------- */
 @media (max-width:820px),(max-aspect-ratio:1/1){
- :root{--u:calc(100vw / 390);--fx:56%}
+ :root{--u:calc(100vw / 390);--fx:40%}
  .nav{padding:0 18px;height:64px}
  .links{gap:18px}.links button{font-size:11px}
- .word{left:56%;top:20%;font-size:min(23vw,30vh);transform:translateX(-50%)}
+ /* on tall screens the frame moves to where the sky is wide, and the name stays whole above the roof */
+ .word{left:40%;top:12%;font-size:min(23vw,13vh);transform:translateX(-50%)}
  .shade{background:linear-gradient(rgba(14,13,12,.75) 0%,rgba(14,13,12,.2) 16%,rgba(14,13,12,0) 34%,rgba(14,13,12,0) 44%,rgba(14,13,12,.7) 70%,rgba(14,13,12,.88) 100%)}
  .h1 h1{left:18px;right:18px;top:auto;bottom:calc(16px + 116px + 72px + 64px);white-space:normal;font-size:min(34px,8.6vw)}
  .h1 .body{left:18px;top:auto;bottom:calc(16px + 116px + 18px);width:min(240px,58vw);font-size:12.5px}
@@ -253,7 +256,7 @@ const PR={
  render:{n:'Pavilion Study',k:'Rendering & Motion',t:['3D Rendering','Visualization','Motion'],img:'p/pav-last.jpg'},
  simular:{n:'Simular Smart Store',k:'Deca · Dexco',t:['Retail','UX/UI','Software'],img:'p/c/simular-smart-store.jpg'},
  toolkit:{n:'IBM Design Toolkit',k:'IBM',t:['Design System','Documentation'],img:'p/c/ibm-design-toolkit.jpg'},
- hub:{n:'Nex2scope Studio Hub',k:'Nex2scope',t:['Product','Spreadsheet UX'],img:'p/c/nex2scope-studio-hub.jpg'},
+ hub:{n:'Nex2scope Studio Hub',k:'Nex2scope',t:['Product','Spreadsheet UX'],img:'p/c/nex2scope-studio-hub.jpg',soon:true},
  educme:{n:'Educme',k:'Education',t:['Mobile App','UX Research'],img:'p/c/educme.jpg'},
  dataviz:{n:'IBM Data Visualization',k:'IBM',t:['Data Viz','Guidelines'],img:'p/c/ibm-data-visualization.jpg'},
  white:{n:'White Label',k:'SaaS',t:['SaaS','Platform'],img:'p/c/white-label.jpg'},
@@ -261,8 +264,9 @@ const PR={
  cat3d:{n:'3D Rendering',k:'Practice',t:['Interiors','Materials','Light'],img:'p/c/3d-rendering.jpg'},
  motion:{n:'Motion Design',k:'Practice',t:['Motion','Film'],img:'p/c/motion-design.jpg'}
 };
-const KEYS=Object.keys(PR);
-$('#rail').innerHTML=KEYS.map((k,i)=>`<button class="card" data-open="${k}" aria-label="Open ${esc(PR[k].n)}"><span class="img" style="background-image:url(../${PR[k].img})"></span><span class="no">${pad(i+1)}</span><span class="lab"><b>${esc(PR[k].n)}</b><small>${esc(PR[k].k)}</small></span></button>`).join('')
+const KEYS=Object.keys(PR),OPEN=KEYS.filter(k=>!PR[k].soon);  /* a project marked soon shows in the rail but has no page yet */
+$('#rail').innerHTML=KEYS.map((k,i)=>{const p=PR[k],inner=`<span class="img" style="background-image:url(../${p.img})"></span><span class="no">${pad(i+1)}</span>${p.soon?'<span class="tag">Coming soon</span>':''}<span class="lab"><b>${esc(p.n)}</b><small>${esc(p.k)}</small></span>`;
+  return p.soon?`<div class="card soon" role="group" aria-label="${esc(p.n)}, coming soon">${inner}</div>`:`<button class="card" data-open="${k}" aria-label="Open ${esc(p.n)}">${inner}</button>`}).join('')
  +`<button class="card end" data-about="about"><b>About &amp; contact →</b><small>Who designs these, and how to reach her.</small></button>`;
 const cards=$$('.card'),N=cards.length;
 
@@ -322,7 +326,7 @@ function setRail(i,anim=true){page=Math.max(0,Math.min(maxPage(),i));const step=
  rail.style.transition=anim&&!RM?'transform .9s cubic-bezier(.77,0,.175,1)':'none';rail.style.transform=`translate3d(${(-page*step).toFixed(1)}px,0,0)`;
  const last=Math.min(page+per(),KEYS.length);$('#count').textContent=page>=KEYS.length?'About & contact':`${pad(page+1)}${per()>1?'–'+pad(last):''} / ${pad(KEYS.length)}`;
  $('#prev').disabled=page===0;$('#next').disabled=page>=maxPage();
- cards.forEach((c,k)=>{const vis=k>=page&&k<page+per()+1;c.tabIndex=vis?0:-1})}
+ cards.forEach((c,k)=>{const vis=k>=page&&k<page+per()+1;if(!c.classList.contains('soon'))c.tabIndex=vis?0:-1})}
 $('#prev').addEventListener('click',()=>pageBy(-1));$('#next').addEventListener('click',()=>pageBy(1));
 function pageBy(d){if(busy)return;const t=Math.max(0,Math.min(maxPage(),page+d*per()));if(t===page)return;setRail(t);busy=true;setTimeout(()=>busy=false,RM?50:750)}
 
@@ -395,15 +399,15 @@ function blk(b){
  return ''}
 function showRoom(push,hash){const first=!caseEl.classList.contains('open');if(first){lastFocus=document.activeElement;caseEl.classList.add('open')}
  caseEl.scrollTop=0;$('#cClose').focus({preventScroll:true});if(push)history.pushState({},'',hash)}
-async function openCase(k,push=true){const p=PR[k];if(!p)return;const c=(await getCases())[k]||{};curK=k;
- const i=KEYS.indexOf(k),nx=KEYS[(i+1)%KEYS.length];
+async function openCase(k,push=true){const p=PR[k];if(!p||p.soon)return;const c=(await getCases())[k]||{};curK=k;
+ const i=OPEN.indexOf(k),nx=OPEN[(i+1)%OPEN.length];
  cIn.innerHTML=`<header class="chero"><p class="k">${esc(p.k)}</p><h1 id="cTitle">${esc(c.title||p.n)}</h1><p class="lede">${esc(c.lede||'')}</p><div class="tags">${p.t.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
   ${c.proto?`<p class="cproto"><a class="pill solid" href="${esc(c.proto.url)}" target="_blank" rel="noopener">${esc(c.proto.label)} ↗</a></p>`:''}</header>
   <div class="cimg"><div><img src="../${esc(p.img)}" alt="${esc(p.n)}"></div></div>
   ${c.details?`<dl class="cdet">${c.details.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:''}
   <article class="cbody">${(c.blocks||[]).map(blk).join('')}</article>
   <div class="cnext"><small>Next project</small><button data-open="${nx}">${esc(PR[nx].n)} →</button></div>`;
- $('#cCount').textContent=pad(i+1)+' / '+pad(KEYS.length);$('#cPrev').hidden=$('#cNext2').hidden=false;
+ $('#cCount').textContent=pad(i+1)+' / '+pad(OPEN.length);$('#cPrev').hidden=$('#cNext2').hidden=false;
  showRoom(push,'#work-'+k)}
 const DISC=[['Discovery & research','User interviews, design thinking workshops and usability testing to ground every decision in real needs before a single wireframe.','educme simular havan'],
  ['UX strategy & architecture','Information architecture, interaction design and prototypes that turn research into flows people can follow without thinking.','educme white hub'],
@@ -411,7 +415,7 @@ const DISC=[['Discovery & research','User interviews, design thinking workshops 
  ['3D rendering & motion','Rendered spaces and scroll-driven motion that let clients walk into a product or a room before it exists.','render cat3d motion']];
 function openAbout(part='about',push=true){curK=null;
  cIn.innerHTML=`<header class="chero"><p class="k">About</p><h1 id="cTitle">Mariana Vilarim</h1><p class="lede">I’m Mariana, a designer trained in architecture and interaction design. I work across digital products, architectural visualization and motion, from the first interview to the last render.</p></header>
-  <article class="cbody"><h2>Four disciplines, one process.</h2><div class="cards">${DISC.map(([h,p,ks],i)=>`<div><h4>${pad(i+1)} · ${esc(h)}</h4><p>${esc(p)}</p><div class="seen">${ks.split(' ').map(k=>`<button data-open="${k}">${esc(PR[k].n)}</button>`).join('')}</div></div>`).join('')}</div>
+  <article class="cbody"><h2>Four disciplines, one process.</h2><div class="cards">${DISC.map(([h,p,ks],i)=>`<div><h4>${pad(i+1)} · ${esc(h)}</h4><p>${esc(p)}</p><div class="seen">${ks.split(' ').map(k=>PR[k].soon?`<button disabled aria-disabled="true" style="opacity:.55;cursor:default">${esc(PR[k].n)} · soon</button>`:`<button data-open="${k}">${esc(PR[k].n)}</button>`).join('')}</div></div>`).join('')}</div>
   <h2 id="contactH">Let’s talk.</h2><p>Product interfaces, 3D visualization and motion for brands, studios and software teams. Based in Toronto, working worldwide.</p>
   <p class="mail">marianavilarim@gmail.com</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill solid" id="copy">Copy email</button><a class="pill" href="https://www.linkedin.com/in/marianavilarim/">LinkedIn ↗</a></p>
   <p class="foot" style="margin-top:8vh"><span>Mariana Vilarim Studio</span><a href="../">Version 1</a><a href="../v2/">Version 2</a></p></article>`;
@@ -421,7 +425,7 @@ function openAbout(part='about',push=true){curK=null;
  if(part==='contact')requestAnimationFrame(()=>{const h=$('#contactH');caseEl.scrollTo({top:h.offsetTop-80,behavior:RM?'auto':'smooth'})})}
 function closeCase(push=true){if(!caseEl.classList.contains('open'))return;caseEl.classList.remove('open');curK=null;
  if(push)history.pushState({},'',location.pathname+location.search);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
-function stepCase(d){if(!curK)return;const i=KEYS.indexOf(curK);openCase(KEYS[(i+d+KEYS.length)%KEYS.length])}
+function stepCase(d){if(!curK)return;const i=OPEN.indexOf(curK);openCase(OPEN[(i+d+OPEN.length)%OPEN.length])}
 $('#cClose').addEventListener('click',()=>closeCase());$('#cPrev').addEventListener('click',()=>stepCase(-1));$('#cNext2').addEventListener('click',()=>stepCase(1));
 addEventListener('keydown',e=>{if(!caseEl.classList.contains('open'))return;if(e.key==='Escape')closeCase();else if(e.key==='ArrowRight')stepCase(1);else if(e.key==='ArrowLeft')stepCase(-1)});
 function route(){const h=location.hash,m=h.match(/^#work-(\w+)/);if(m&&PR[m[1]])openCase(m[1],false);else if(h==='#about'||h==='#contact')openAbout(h.slice(1),false);else closeCase(false)}
