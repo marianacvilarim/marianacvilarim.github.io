@@ -266,7 +266,7 @@ button.dt:active{transform:scale(.97)}
   <div class="zoom" id="zoom">
    <img class="plate plate-h1" src="../p/pav-first.jpg" alt="" fetchpriority="high" decoding="async">
    <img class="plate plate-s2" id="plateS2" src="../p/pav-last.jpg" alt="" decoding="async">
-   <canvas class="cam" id="cam" width="960" height="540"></canvas>
+   <canvas class="cam" id="cam" width="1280" height="720"></canvas>
   </div>
  </div>
  <div class="shade"></div>
@@ -386,25 +386,26 @@ function heroIn({ui=0,word=0,first=false}={}){
 
 /* ---------- the camera: two takes cut into frames once, then played at any speed, either way.
    WALK goes from outside to inside; DEEP starts where WALK ends and carries on to the lit marble wall ---------- */
-const FS=(src)=>({src,n:96,blobs:[],bmp:new Map(),inflight:0,ready:false});
+const CW=1280,CH=720;
+const FS=(src)=>({src,n:192,blobs:[],bmp:new Map(),inflight:0,ready:false});
 const CAMF=FS('../p/pav-walk.mp4'),DEEP=FS('../p/pav-deep.mp4');let drawnKey='';
 async function cutFrames(F){
  try{
   const blob=await (await fetch(F.src)).blob();
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(blob);
   await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true})});
-  const c=document.createElement('canvas');c.width=960;c.height=540;const cx=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=CW;c.height=CH;const cx=c.getContext('2d');
   const seek=t=>new Promise(ok=>{if(Math.abs(v.currentTime-t)<.001)return ok();v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
   const d=v.duration;
-  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,960,540);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}
+  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,CW,CH);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93))}
   F.ready=F.blobs.length===F.n&&F.blobs.every(Boolean);URL.revokeObjectURL(v.src);
  }catch(e){console.warn('camera frames unavailable, using a fallback',e)}
 }
-async function buildFrames(){await cutFrames(CAMF);await cutFrames(DEEP)}
-function want(F,i){if(i<0||i>=F.n||F.bmp.has(i)||!F.blobs[i]||F.inflight>=4)return;F.bmp.set(i,null);F.inflight++;
+async function buildFrames(){await cutFrames(CAMF);for(let k=0;k<6;k++)want(CAMF,k);await cutFrames(DEEP);for(let k=0;k<6;k++)want(DEEP,k)}
+function want(F,i){if(i<0||i>=F.n||F.bmp.has(i)||!F.blobs[i]||F.inflight>=8)return;F.bmp.set(i,null);F.inflight++;
  createImageBitmap(F.blobs[i]).then(b=>F.bmp.set(i,b),()=>F.bmp.delete(i)).finally(()=>F.inflight--)}
-function trim(F,at){if(F.bmp.size<=24)return;for(const [k,b] of F.bmp)if(b&&Math.abs(k-at)>10){b.close();F.bmp.delete(k)}}
-function drawNear(F,i,dir){for(let j=i;j>=0&&j<F.n;j-=dir||1){const b=F.bmp.get(j);if(b){const key=F.src+j;if(key!==drawnKey){g.drawImage(b,0,0,960,540);drawnKey=key}return}}}
+function trim(F,at){if(F.bmp.size<=40)return;for(const [k,b] of F.bmp)if(b&&Math.abs(k-at)>40){b.close();F.bmp.delete(k)}}
+function drawNear(F,i,dir){for(let j=i;j>=0&&j<F.n;j-=dir||1){const b=F.bmp.get(j);if(b){const key=F.src+j;if(key!==drawnKey){g.drawImage(b,0,0,CW,CH);drawnKey=key}return}}}
 const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 /* play a take from one point to another (0 to 1), easing in and out */
 let scrubId=0;
@@ -412,8 +413,9 @@ function scrub(F,from,to,delay,dur){return new Promise(done=>{
  const n=F.n,a=Math.round(from*(n-1)),z=Math.round(to*(n-1)),dir=Math.sign(z-a)||1;for(let k=0;k<8;k++)want(F,a+k*dir);
  setTimeout(()=>{const my=++scrubId;drawNear(F,a,dir);stage.classList.add('cam-on');const t0=performance.now();
   /* a newer move takes the camera over */
-  const step=now=>{if(my!==scrubId)return done();const x=Math.min(1,(now-t0)/dur),i=Math.round(a+(z-a)*io(x));
-   for(let k=0;k<7;k++)want(F,i+k*dir);trim(F,i);drawNear(F,i,dir);
+  const at=t=>Math.round(a+(z-a)*io(Math.min(1,Math.max(0,(t-t0)/dur))));
+  const step=now=>{if(my!==scrubId)return done();const x=Math.min(1,(now-t0)/dur),i=at(now);
+   for(let k=1;k<=14;k++)want(F,at(now+k*16));trim(F,i);drawNear(F,i,dir);
    if(x<1)requestAnimationFrame(step);else done()};
   requestAnimationFrame(step)},delay)})}
 function runCamera(fwd,delay,dur){
