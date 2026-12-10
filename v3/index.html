@@ -30,18 +30,13 @@ img,canvas{display:block}
 .stage{position:fixed;inset:0;overflow:hidden;background:var(--deep)}
 
 /* ---------- the scene: one box with the film's own proportions, covering the window.
-   plates, camera, foreground cut and the big word all live in it, so they stay locked together at any size ---------- */
+   the plates and the camera live in it, so they stay locked together at any size ---------- */
 .scene{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh * 16 / 9));height:max(100vh,calc(100vw * 9 / 16));transform:translate(calc(-1 * var(--fx)),-50%);container-type:inline-size}
 .zoom{position:absolute;inset:0;transform-origin:50% 45%}
-.plate,.cam,.fg{position:absolute;inset:0;width:100%;height:100%}
+.plate,.cam{position:absolute;inset:0;width:100%;height:100%}
 .plate-s2{opacity:0}
 .cam{opacity:0}
 .cam-on .cam{opacity:1}
-/* the foreground: the same exterior plate, cut along the brass canopy, so the name sits behind the roof */
-.fg{clip-path:polygon(100.00% 15.14%,93.75% 15.97%,89.06% 17.36%,84.38% 18.47%,79.69% 19.86%,75.00% 21.25%,70.31% 23.75%,66.41% 24.86%,64.06% 25.83%,61.72% 26.94%,59.38% 28.06%,57.03% 29.31%,54.69% 30.69%,52.34% 32.36%,50.00% 33.89%,47.66% 35.97%,44.92% 39.17%,42.97% 42.36%,41.88% 45.83%,42.03% 50.28%,43.12% 53.89%,44.14% 55.28%,40.62% 60.69%,35.94% 61.67%,31.25% 63.06%,27.97% 64.17%,0.00% 81.94%,0.00% 100.00%,100.00% 100.00%);pointer-events:none}
-.word{position:absolute;left:2.6cqw;top:21.5%;font:800 19.6cqw/.8 "Inter Tight",sans-serif;letter-spacing:-.055em;color:var(--light);white-space:nowrap;pointer-events:none;user-select:none}
-.word i{display:inline-block;font-style:normal}
-.cam-on .fg,.cam-on .word{visibility:hidden}
 
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(14,13,12,.7) 0%,rgba(14,13,12,.15) 20%,rgba(14,13,12,0) 38%,rgba(14,13,12,0) 66%,rgba(14,13,12,.62) 100%)}
 .shade2{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(14,12,10,.84) 0%,rgba(14,12,10,.6) 28%,rgba(14,12,10,0) 52%),linear-gradient(rgba(14,12,10,.55),rgba(14,12,10,0) 22%,rgba(14,12,10,0) 70%,rgba(14,12,10,.5))}
@@ -58,8 +53,11 @@ img,canvas{display:block}
 /* ---------- state 1: outside ---------- */
 .h1,.s2{position:absolute;inset:0;pointer-events:none;z-index:4}
 .h1>*,.s2>*{pointer-events:auto}
-.h1 h1{position:absolute;left:calc(38 * var(--u));top:calc(96 * var(--u));overflow:hidden;padding-bottom:.08em;font:400 calc(52 * var(--u))/1.1 "Instrument Serif",serif;font-style:italic;white-space:nowrap}
-.h1 h1>span{display:block}
+/* the title sits in the open sky, left of the canopy; the serif line answers it underneath */
+.h1 h1{position:absolute;left:calc(38 * var(--u));top:calc(104 * var(--u));white-space:nowrap;font-weight:400}
+.h1 h1 .big{display:block;font:800 calc(90 * var(--u))/.88 "Inter Tight",sans-serif;letter-spacing:-.05em}
+.h1 h1 .big .m{padding-bottom:.12em;margin-bottom:-.12em}
+.h1 h1 .serif{margin-top:calc(22 * var(--u));padding-bottom:.08em;font:400 calc(42 * var(--u))/1.1 "Instrument Serif",serif;font-style:italic}
 .h1 .body{position:absolute;left:calc(40 * var(--u));top:calc(478 * var(--u));width:calc(280 * var(--u));overflow:hidden;font-size:max(11px,calc(13.6 * var(--u)));line-height:1.45;color:var(--t86)}
 .h1 .body>span{display:block}
 .vcard{position:absolute;left:calc(40 * var(--u));top:calc(566 * var(--u));display:flex;align-items:center;gap:calc(16 * var(--u))}
@@ -101,13 +99,66 @@ img,canvas{display:block}
 .card .lab small{display:block;font-size:max(11px,calc(12 * var(--u)));color:var(--t62);margin-top:3px}
 .card .no{position:absolute;z-index:1;top:calc(12 * var(--u));left:calc(16 * var(--u));font-size:max(11px,calc(12 * var(--u)));font-variant-numeric:tabular-nums;color:var(--light);opacity:.9}
 .card.end{background:#1a1612;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(16 * var(--u))}
-.card.end::after{display:none}
+/* the last card is a glimpse further into the same room, where the walk goes next */
+.card.end .img{background:url(../p/pav-last.jpg) 74% 52%/250% no-repeat;filter:brightness(.62)}
+.card.end b,.card.end small{position:relative;z-index:1}
 .card.end b{font:800 calc(40 * var(--u))/.9 "Inter Tight",sans-serif;letter-spacing:-.045em}
-.card.end small{color:var(--t62);font-size:max(11px,calc(12.5 * var(--u)));margin-top:10px}
+.card.end small{color:var(--t86);font-size:max(11px,calc(12.5 * var(--u)));margin-top:10px}
 .card:not(.soon):active{transform:scale(.985)}
 .card .tag{position:absolute;z-index:2;top:calc(10 * var(--u));right:calc(12 * var(--u));padding:5px 10px;border-radius:999px;background:rgba(14,13,12,.72);border:1px solid rgba(237,227,218,.28);font-size:max(11px,calc(11.5 * var(--u)));letter-spacing:.06em;text-transform:uppercase;color:var(--light);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .card.soon{cursor:default}.card.soon .img{filter:saturate(.55) brightness(.72)}
-@media (hover:hover) and (pointer:fine){.card:not(.soon):hover .img{transform:scale(1.05);filter:brightness(1.06)}.card.end:hover{background:#231c16}}
+@media (hover:hover) and (pointer:fine){.card:not(.soon):not(.end):hover .img{transform:scale(1.05);filter:brightness(1.06)}.card.end:hover .img{transform:scale(1.05)}}
+
+/* ---------- state 3: further in. About, practice and contact are steps of the same walk ---------- */
+.shade3{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(120% 95% at 72% 55%,rgba(12,10,9,.2),rgba(12,10,9,.74))}
+.s3{position:absolute;inset:0;z-index:4;pointer-events:none;visibility:hidden}
+.show3 .s3{visibility:visible}
+.is-s3 .h1,.is-s3 .s2{visibility:hidden}
+.ch{position:absolute;left:calc(76 * var(--u));top:calc(128 * var(--u));right:calc(170 * var(--u));visibility:hidden}
+.ch.on{visibility:visible}
+.ch .in{opacity:0}
+.s3 .ch.on>*,.chap{pointer-events:auto}
+.kick{font-size:max(11px,calc(12.5 * var(--u)));letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin-bottom:calc(18 * var(--u))}
+.say{max-width:calc(720 * var(--u));font:800 calc(64 * var(--u))/.96 "Inter Tight",sans-serif;letter-spacing:-.045em}
+.say .w{display:inline-block;opacity:.16}
+.bio{max-width:calc(440 * var(--u));margin-top:calc(30 * var(--u));font-size:max(13px,calc(15 * var(--u)));line-height:1.55;color:var(--t86)}
+.facts{display:flex;gap:calc(48 * var(--u));margin-top:calc(34 * var(--u));padding-top:calc(16 * var(--u));border-top:1px solid var(--line);max-width:calc(580 * var(--u))}
+.facts dt{font-size:max(11px,calc(11.5 * var(--u)));color:var(--t62);letter-spacing:.04em;margin-bottom:4px}
+.facts dd{font-size:max(12px,calc(14 * var(--u)))}
+.ch-b{display:grid;grid-template-columns:calc(500 * var(--u)) 1fr;column-gap:calc(70 * var(--u))}
+.ch-b h3{font:400 calc(30 * var(--u))/1.15 "Instrument Serif",serif;font-style:italic;margin-bottom:calc(26 * var(--u))}
+.disc{position:relative;list-style:none;padding-left:calc(24 * var(--u))}
+.disc::before,.disc .fill{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
+.disc .fill{background:var(--brass);transform-origin:top;transform:scaleY(.25);transition:transform .7s var(--ease-out)}
+.disc button{display:flex;align-items:baseline;gap:calc(16 * var(--u));width:100%;padding:calc(10 * var(--u)) 0;text-align:left;opacity:.36;transition:opacity .4s}
+.disc button b{font:300 calc(22 * var(--u))/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;min-width:2ch;transition:color .4s}
+.disc button span{font:700 calc(34 * var(--u))/1.05 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.disc button.on{opacity:1}.disc button.on b{color:var(--brass)}
+@media (hover:hover) and (pointer:fine){.disc button:not(.on):hover{opacity:.7}}
+.dpanel{padding-top:calc(150 * var(--u))}
+.dtext{max-width:calc(430 * var(--u));min-height:4.65em;font-size:max(13px,calc(15 * var(--u)));line-height:1.55;color:var(--t86)}
+.dthumbs{display:flex;gap:calc(14 * var(--u));margin-top:calc(22 * var(--u))}
+.dt{position:relative;flex:none;width:calc(184 * var(--u));aspect-ratio:4/3;overflow:hidden;border-radius:2px;border:1px solid rgba(237,227,218,.14);background:var(--card);text-align:left}
+.dt .img{position:absolute;inset:0;background:center/cover;transition:transform .9s var(--ease-out)}
+.dt::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,13,12,0) 45%,rgba(14,13,12,.8))}
+.dt .lab{position:absolute;z-index:1;left:10px;right:10px;bottom:8px;font:600 max(11px,calc(13 * var(--u)))/1.15 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.dt .tag{position:absolute;z-index:2;top:8px;right:8px;padding:3px 8px;border-radius:999px;background:rgba(14,13,12,.72);border:1px solid rgba(237,227,218,.28);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.dt.soon{cursor:default}.dt.soon .img{filter:saturate(.55) brightness(.72)}
+button.dt:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){button.dt:hover .img{transform:scale(1.06)}}
+.talk{font:800 calc(124 * var(--u))/.86 "Inter Tight",sans-serif;letter-spacing:-.055em}
+.ch-c p.in{max-width:calc(440 * var(--u));margin-top:calc(26 * var(--u));font-size:max(13px,calc(15 * var(--u)));line-height:1.55;color:var(--t86)}
+.mailbtn{display:inline-flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:calc(30 * var(--u));font:600 calc(34 * var(--u))/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;text-align:left}
+.mailbtn u{text-decoration:none;background:linear-gradient(var(--brass),var(--brass)) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease-out)}
+.mailbtn small{font:500 11px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--t86)}
+@media (hover:hover) and (pointer:fine){.mailbtn:hover u{background-size:100% 1px}}
+.ch-c .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:calc(24 * var(--u))}
+.ch-c .foot{margin-top:calc(40 * var(--u))}
+.chap{position:absolute;z-index:5;right:calc(40 * var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:16px;padding-right:18px;border-right:1px solid var(--line)}
+.chap button{position:relative;font-size:max(11px,calc(12 * var(--u)));letter-spacing:.06em;text-transform:uppercase;color:rgba(237,227,218,.7);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .3s}
+.chap button[aria-current="step"]{color:var(--light)}
+.chap button[aria-current="step"]::after{content:"";position:absolute;right:-22px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--brass)}
+@media (hover:hover) and (pointer:fine){.chap button:hover{color:var(--light)}}
 
 /* ---------- project pages and About: a dark room that wipes up over the stage ---------- */
 #case{position:fixed;inset:0;z-index:20;background:#0f0f11;color:var(--light);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;clip-path:inset(100% 0 0 0);transition:clip-path .9s var(--ease-io),visibility 0s .9s}
@@ -155,18 +206,18 @@ img,canvas{display:block}
 .foot{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--t62)}.foot a{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- before the intro ---------- */
-.pre .h1>*,.pre .links li button,.pre .word i{opacity:0}
+.pre .h1>*,.pre .links li button{opacity:0}
 .pre .zoom{transform:scale(1.3)}
 
 /* ---------- phones and portrait screens ---------- */
 @media (max-width:820px),(max-aspect-ratio:1/1){
- :root{--u:calc(100vw / 390);--fx:40%}
+ :root{--u:calc(100vw / 390);--fx:56%}
  .nav{padding:0 18px;height:64px}
  .links{gap:18px}.links button{font-size:11px}
- /* on tall screens the frame moves to where the sky is wide, and the name stays whole above the roof */
- .word{left:40%;top:12%;font-size:min(23vw,13vh);transform:translateX(-50%)}
  .shade{background:linear-gradient(rgba(14,13,12,.75) 0%,rgba(14,13,12,.2) 16%,rgba(14,13,12,0) 34%,rgba(14,13,12,0) 44%,rgba(14,13,12,.7) 70%,rgba(14,13,12,.88) 100%)}
- .h1 h1{left:18px;right:18px;top:auto;bottom:calc(16px + 116px + 72px + 64px);white-space:normal;font-size:min(34px,8.6vw)}
+ .h1 h1{left:18px;right:18px;top:92px;white-space:normal}
+ .h1 h1 .big{font-size:min(52px,11.6vw)}
+ .h1 h1 .serif{margin-top:12px;font-size:min(30px,7.4vw)}
  .h1 .body{left:18px;top:auto;bottom:calc(16px + 116px + 18px);width:min(240px,58vw);font-size:12.5px}
  .vcard{left:auto;right:18px;top:auto;bottom:calc(16px + 116px + 18px)}
  .vcard .thumb{width:min(116px,28vw);height:min(74px,18vw)}
@@ -184,6 +235,21 @@ img,canvas{display:block}
  .card{width:72vw}
  .card .lab{left:14px;right:14px;bottom:12px}.card .no{left:14px;top:10px}
  .card.end{padding:14px}.card.end b{font-size:34px}
+ .ch{left:18px;right:18px;top:88px}
+ .say{font-size:min(40px,10.4vw)}
+ .facts{gap:22px;flex-wrap:wrap}
+ .ch-b{grid-template-columns:1fr}
+ .ch-b h3{font-size:22px;margin-bottom:12px}
+ .disc{padding-left:16px}
+ .disc button{padding:7px 0;gap:12px}.disc button b{font-size:15px}.disc button span{font-size:min(24px,6.4vw)}
+ .dpanel{padding-top:16px}
+ .dtext{font-size:13px}
+ .dthumbs{gap:10px;margin-top:14px}
+ .dt{width:calc((100vw - 56px) / 3)}
+ .talk{font-size:min(96px,24vw)}
+ .mailbtn{font-size:min(24px,6.2vw)}
+ .chap{right:auto;left:18px;top:auto;bottom:22px;transform:none;flex-direction:row;gap:24px;padding:0;border:0}
+ .chap button[aria-current="step"]::after{right:auto;left:50%;top:auto;bottom:-11px;margin:0 0 0 -3px;width:6px;height:6px}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
  :root{--u:calc(100vh / 520)}
@@ -199,12 +265,11 @@ img,canvas{display:block}
    <img class="plate plate-h1" src="../p/pav-first.jpg" alt="" fetchpriority="high" decoding="async">
    <img class="plate plate-s2" id="plateS2" src="../p/pav-last.jpg" alt="" decoding="async">
    <canvas class="cam" id="cam" width="960" height="540"></canvas>
-   <div class="word" id="word"><i>V</i><i>i</i><i>l</i><i>a</i><i>r</i><i>i</i><i>m</i></div>
-   <img class="fg" src="../p/pav-first.jpg" alt="" decoding="async">
   </div>
  </div>
  <div class="shade"></div>
  <div class="shade2"></div>
+ <div class="shade3"></div>
 
  <header class="nav">
   <button class="brand" data-go="0">Mariana Vilarim</button>
@@ -216,7 +281,7 @@ img,canvas{display:block}
  </header>
 
  <section class="h1" aria-labelledby="t1">
-  <h1 id="t1"><span>From interfaces to interiors.</span><span class="sr"> Mariana Vilarim, designer.</span></h1>
+  <h1 id="t1"><span class="big"><span class="m"><span>UX Design</span></span><span class="m"><span>&amp; Architecture</span></span></span><span class="m serif"><span>From interfaces to interiors.</span></span><span class="sr"> Mariana Vilarim, designer.</span></h1>
   <p class="body"><span>Product design, 3D visualization and motion. Trained in architecture, based in Toronto.</span></p>
   <button class="vcard" data-go="1" aria-label="Step inside the Pavilion Study and see the work"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 19 12 7 20Z" fill="none" stroke="#ede3da" stroke-width="1.4" stroke-linejoin="round"/></svg></span><span class="lbl">Step inside<small>Pavilion Study · 0:08</small></span></button>
   <div class="caps">
@@ -233,6 +298,32 @@ img,canvas{display:block}
   <p class="para">From research and structure to interface and the final render. Open any frame for the full story.</p>
   <div class="ctrl"><button id="prev" aria-label="Previous projects"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button id="next" aria-label="Next projects"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><output id="count" aria-live="polite">01–03 / 10</output></div>
   <div class="railbox"><div class="rail" id="rail"></div></div>
+ </section>
+
+ <section class="s3" aria-labelledby="t3">
+  <div class="ch ch-a">
+   <p class="kick in">About</p>
+   <h2 class="say in" id="t3">I design the screens people use and the rooms they walk into.</h2>
+   <p class="bio in">Trained in architecture and interaction design, I work across digital products, architectural visualization and motion, from the first interview to the last render.</p>
+   <dl class="facts in"><div><dt>Trained in</dt><dd>Architecture &amp; interaction design</dd></div><div><dt>Based in</dt><dd>Toronto</dd></div><div><dt>Working</dt><dd>Worldwide</dd></div></dl>
+  </div>
+  <div class="ch ch-b">
+   <div>
+    <p class="kick in">Practice</p>
+    <h3 class="in">Four disciplines, one process.</h3>
+    <ol class="disc in" id="disc"><i class="fill" aria-hidden="true"></i></ol>
+   </div>
+   <div class="dpanel in"><p class="dtext" id="dtext" aria-live="polite"></p><div class="dthumbs" id="dthumbs"></div></div>
+  </div>
+  <div class="ch ch-c">
+   <p class="kick in">Contact</p>
+   <h2 class="talk in">Let’s<br>talk.</h2>
+   <p class="in">Product interfaces, 3D visualization and motion for brands, studios and software teams. Based in Toronto, working worldwide.</p>
+   <button class="mailbtn in" id="copy" aria-label="Copy the email address marianavilarim@gmail.com"><u>marianavilarim@gmail.com</u><small>Copy</small></button>
+   <p class="row in"><a class="pill solid" href="mailto:marianavilarim@gmail.com">Write an email</a><a class="pill" href="https://www.linkedin.com/in/marianavilarim/" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+   <p class="foot in"><span>Mariana Vilarim Studio</span><a href="../">Version 1</a><a href="../v2/">Version 2</a></p>
+  </div>
+  <nav class="chap" aria-label="About, practice and contact"><button data-step="0">About</button><button data-step="1">Practice</button><button data-step="5">Contact</button></nav>
  </section>
 </main>
 
@@ -267,7 +358,7 @@ const PR={
 const KEYS=Object.keys(PR),OPEN=KEYS.filter(k=>!PR[k].soon);  /* a project marked soon shows in the rail but has no page yet */
 $('#rail').innerHTML=KEYS.map((k,i)=>{const p=PR[k],inner=`<span class="img" style="background-image:url(../${p.img})"></span><span class="no">${pad(i+1)}</span>${p.soon?'<span class="tag">Coming soon</span>':''}<span class="lab"><b>${esc(p.n)}</b><small>${esc(p.k)}</small></span>`;
   return p.soon?`<div class="card soon" role="group" aria-label="${esc(p.n)}, coming soon">${inner}</div>`:`<button class="card" data-open="${k}" aria-label="Open ${esc(p.n)}">${inner}</button>`}).join('')
- +`<button class="card end" data-about="about"><b>About &amp; contact →</b><small>Who designs these, and how to reach her.</small></button>`;
+ +`<button class="card end" data-about="about"><span class="img"></span><b>About &amp; contact ↓</b><small>Keep scrolling to walk further in.</small></button>`;
 const cards=$$('.card'),N=cards.length;
 
 /* ---------- animation helpers: everything is Web Animations, fill both; before each move the current pose is committed ---------- */
@@ -277,18 +368,17 @@ function settle(){for(const a of live){try{a.commitStyles()}catch(e){}a.cancel()
 const GLIDE=(()=>{const k=[];for(let i=0;i<=54;i++){const t=i/54*1.8;let f=t<.47?1-1.506*t:.293*Math.exp(-(t-.47)/.232);if(i===54)f=0;k.push(f)}return k})();
 const glide=(el,delay,back=false)=>A(el,GLIDE.map((f,i)=>({transform:`translate3d(0,${((back?1-f:f)*innerHeight).toFixed(1)}px,0)`,opacity:1,offset:i/54})),{duration:1800,delay,easing:'linear'});
 
-const H={title:$('.h1 h1>span'),body:$('.h1 .body>span'),vcard:$('.vcard'),caps:$$('.mi'),letters:$$('#word i'),links:$$('.links li button')};
+const H={title:$('.h1 .serif>span'),lines:$$('.h1 .big .m>span'),body:$('.h1 .body>span'),vcard:$('.vcard'),caps:$$('.mi'),links:$$('.links li button')};
 const S2={h2:$('.s2 h2'),sub:$('.s2 .sub'),para:$('.s2 .para'),ctrl:$('.ctrl'),railbox:$('.railbox')};
-/* letters surface out of order, like light catching stone */
-const LETTER=[0,100,270,240,200,370,310];
 
 function heroIn({ui=0,word=0,first=false}={}){
  if(first){A(zoom,[{transform:'scale(1.3)'},{transform:'none'}],{duration:1350,easing:QOUT});
   H.links.forEach((l,i)=>A(l,[{transform:'translateY(-110%)',opacity:1},{transform:'none',opacity:1}],{duration:300,delay:100+i*100,easing:COUT}))}
- A(H.title,[{transform:'translateY(-100%)'},{transform:'none'}],{duration:950,delay:ui+390,easing:COUT});
+ /* the title rises line by line out of its masks, then the serif line drops in under it */
+ H.lines.forEach((l,i)=>A(l,[{transform:'translateY(105%)'},{transform:'none'}],{duration:1000,delay:word+420+i*130,easing:COUT}));
+ A(H.title,[{transform:'translateY(-100%)'},{transform:'none'}],{duration:950,delay:Math.max(ui,word)+640,easing:COUT});
  A(H.body,[{transform:'translateY(100%)'},{transform:'none'}],{duration:900,delay:ui+450,easing:COUT});
  A(H.vcard,[{opacity:0},{opacity:1}],{duration:260,delay:ui+570,easing:'linear'});
- H.letters.forEach((l,i)=>A(l,[{opacity:0,transform:'translateY(.08em)'},{opacity:1,transform:'none'}],{duration:450,delay:word+630+LETTER[i],easing:COUT}));
  [730,870,970,1000].forEach((d,i)=>A(H.caps[i],[{transform:'translateY(100%)'},{transform:'none'}],{duration:220,delay:ui+d,easing:COUT}));
 }
 
@@ -332,16 +422,17 @@ function pageBy(d){if(busy)return;const t=Math.max(0,Math.min(maxPage(),page+d*p
 
 /* ---------- the two states ---------- */
 let state=0,busy=true;
-function toWork(){
- if(busy||state===1)return;busy=true;state=1;settle();stage.classList.add('show2');
- if(RM){stage.classList.add('is-s2');plateS2.style.opacity=1;busy=false;return}
+function heroOut(){
  A(H.title,[{transform:'none'},{transform:'translateY(-100%)'}],{duration:280,easing:CIN});
  A(H.body,[{transform:'none'},{transform:'translateY(100%)'}],{duration:250,delay:50,easing:CIN});
  H.caps.forEach((c,i)=>A(c,[{transform:'none'},{transform:'translateY(100%)'}],{duration:260,delay:i*20,easing:CIN}));
  A(H.vcard,[{opacity:1},{opacity:0}],{duration:130,delay:350,easing:'linear'});
- /* the name falls letter by letter behind the pavilion */
- const wr=$('#word').getBoundingClientRect(),D=Math.max(innerHeight,wr.bottom)-wr.top+8;
- H.letters.forEach((l,i)=>A(l,[{transform:'none'},{transform:`translateY(${D.toFixed(0)}px)`}],{duration:450,delay:i*65,easing:CIN}));
+ H.lines.forEach((l,i)=>A(l,[{transform:'none'},{transform:'translateY(105%)'}],{duration:420,delay:60+i*70,easing:CIN}));
+}
+function toWork(){
+ if(busy||state===1)return;if(state===3){backToWork();return}busy=true;state=1;settle();stage.classList.add('show2');
+ if(RM){stage.classList.add('is-s2');plateS2.style.opacity=1;busy=false;return}
+ heroOut();
  runCamera(true,700,2400);
  /* the work rises from below as the walk ends, on a glide-then-settle curve; the paragraph and cards trail */
  const B=1450;glide(S2.h2,B);glide(S2.sub,B+60);glide(S2.para,B+100);glide(S2.ctrl,B+120);
@@ -349,7 +440,7 @@ function toWork(){
  setTimeout(()=>{stage.classList.add('is-s2');busy=false},3250);
 }
 function toHero(){
- if(busy||state===0)return;busy=true;state=0;settle();stage.classList.remove('is-s2');
+ if(busy||state===0)return;if(state===3){aboutToHero();return}busy=true;state=0;settle();stage.classList.remove('is-s2');
  if(RM){plateS2.style.opacity=0;stage.classList.remove('cam-on','show2');busy=false;return}
  /* lower things lead on the way down, so nothing crosses */
  cards.forEach((c,i)=>glide(c,Math.max(0,3-Math.min(i-page,3))*100,true));glide(S2.ctrl,0,true);glide(S2.para,0,true);glide(S2.sub,60,true);glide(S2.h2,100,true);
@@ -360,11 +451,89 @@ function toHero(){
 }
 function go(s){s=+s;if(caseEl.classList.contains('open'))closeCase();s?toWork():toHero()}
 
+/* ---------- state 3: the walk goes on past the work. each step pushes the camera a little deeper ---------- */
+const DISC=[['Discovery & research','User interviews, design thinking workshops and usability testing, so every decision starts from real needs before a single wireframe.','educme simular havan'],
+ ['UX strategy & architecture','Information architecture, interaction design and prototypes that turn research into flows people can follow without thinking.','educme white hub'],
+ ['Interfaces & design systems','Visual design, style guides and component libraries built on atomic design, carried through to handoff.','toolkit dataviz white'],
+ ['3D rendering & motion','Rendered spaces and scroll-driven motion that let clients walk into a product or a room before it exists.','render cat3d motion']];
+const S3={ch:$$('.s3 .ch'),disc:$('#disc'),dtext:$('#dtext'),dthumbs:$('#dthumbs'),chap:$$('.chap button'),shade2:$('.shade2'),shade3:$('.shade3')};
+$('.say').innerHTML=$('.say').textContent.trim().split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join(' ');
+S3.words=$$('.say .w');
+S3.disc.insertAdjacentHTML('beforeend',DISC.map(([h],i)=>`<li><button data-d="${i}"><b>${pad(i+1)}</b><span>${esc(h)}</span></button></li>`).join(''));
+S3.dbtn=$$('#disc button');S3.fill=$('#disc .fill');
+let step=0;
+const LAST=5,chOf=s=>s===0?0:s===LAST?2:1;
+/* steps: 0 about · 1–4 the four disciplines · 5 contact. the camera keeps walking toward the lit wall */
+const DOLLY=[[1.12,0,0],[1.17,-1,-.4],[1.19,-1.5,-.5],[1.21,-2,-.6],[1.23,-2.5,-.7],[1.32,-3.2,-1]];
+function dolly(s,dur){const t=s<0?'none':`scale(${DOLLY[s][0]}) translate3d(${DOLLY[s][1]}%,${DOLLY[s][2]}%,0)`;
+ zoom.style.transition=RM?'none':`transform ${dur}ms cubic-bezier(.65,0,.35,1)`;zoom.style.transform=t}
+function fade(el,a,b,dur,delay=0){A(el,[{opacity:a},{opacity:b}],{duration:dur,delay,easing:'linear'})}
+function setDisc(d,anim){S3.dbtn.forEach((b,i)=>{b.classList.toggle('on',i===d);b.setAttribute('aria-current',i===d?'true':'false')});
+ S3.fill.style.transform=`scaleY(${(d+1)/4})`;const [,txt,ks]=DISC[d];S3.dtext.textContent=txt;
+ S3.dthumbs.innerHTML=ks.split(' ').map(k=>{const p=PR[k],inner=`<span class="img" style="background-image:url(../${p.img})"></span><span class="lab">${esc(p.n)}</span>${p.soon?'<span class="tag">Soon</span>':''}`;
+  return p.soon?`<div class="dt soon" role="group" aria-label="${esc(p.n)}, coming soon">${inner}</div>`:`<button class="dt" data-open="${k}" aria-label="Open ${esc(p.n)}">${inner}</button>`}).join('');
+ if(anim&&!RM){A(S3.dtext,[{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:500,easing:QOUT});
+  A(S3.dthumbs,[{opacity:0,transform:'translate3d(28px,0,0)'},{opacity:1,transform:'none'}],{duration:650,delay:40,easing:QOUT})}}
+function setChap(){const c=chOf(step);S3.chap.forEach((b,i)=>b.setAttribute('aria-current',i===c?'step':'false'))}
+function chIn(c,delay,dir=1){const ch=S3.ch[c];ch.classList.add('on');const parts=[...ch.querySelectorAll('.in')];
+ if(RM){parts.forEach(p=>p.style.opacity=1);S3.words.forEach(w=>w.style.opacity=1);return}
+ parts.forEach((p,i)=>A(p,[{opacity:0,transform:`translate3d(0,${dir*44}px,0)`},{opacity:1,transform:'none'}],{duration:950,delay:delay+i*80,easing:QOUT}));
+ /* the statement lights up word by word, quick at first and slower toward the end */
+ if(c===0){const n=S3.words.length;S3.words.forEach((w,i)=>A(w,[{opacity:.16},{opacity:1}],{duration:420,delay:delay+260+Math.round(1100*Math.pow(i/(n-1),1.25)),easing:'linear'}))}}
+function chOut(c,dir=1){const ch=S3.ch[c],parts=[...ch.querySelectorAll('.in')];
+ if(RM){ch.classList.remove('on');return}
+ parts.forEach((p,i)=>A(p,[{opacity:1,transform:'none'},{opacity:0,transform:`translate3d(0,${-dir*36}px,0)`}],{duration:360,delay:i*30,easing:CIN}));
+ setTimeout(()=>{if(chOf(step)!==c||state!==3)ch.classList.remove('on')},360+parts.length*30)}
+function setHash(){const h=state===3?(step===LAST?'#contact':'#about'):'';if(location.hash!==h&&!/^#work-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+h)}
+function goStep(s){s=Math.max(0,Math.min(LAST,s));if(s===step||busy)return;const a=chOf(step),b=chOf(s),dir=Math.sign(s-step);settle();busy=true;
+ dolly(s,a!==b?1500:1100);step=s;setChap();setHash();
+ if(a!==b){chOut(a,dir);if(b===1)setDisc(s-1,false);chIn(b,380,dir)}else setDisc(s-1,true);
+ setTimeout(()=>busy=false,RM?60:(a!==b?1050:560))}
+function toAbout(s=0){if(busy)return;if(state===3){goStep(s);return}
+ const from=state;settle();busy=true;state=3;step=s;setChap();if(chOf(s)===1)setDisc(s-1,false);setHash();stage.classList.add('show3');
+ if(RM){stage.classList.remove('show2','is-s2');stage.classList.add('is-s3','cam-on');plateS2.style.opacity=1;S3.shade2.style.opacity=1;S3.shade3.style.opacity=1;dolly(s,0);chIn(chOf(s),0);busy=false;return}
+ if(from===1){
+  /* the work steps aside upward as the camera moves on */
+  stage.classList.remove('is-s2');
+  [S2.h2,S2.sub,S2.para,S2.ctrl].forEach((el,i)=>A(el,[{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(0,-48px,0)'}],{duration:420,delay:i*40,easing:CIN}));
+  cards.forEach((c,i)=>A(c,[{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(0,-48px,0)'}],{duration:420,delay:80+Math.max(0,Math.min(i-page,3))*50,easing:CIN}));
+  setTimeout(()=>dolly(s,1800),150);fade(S3.shade3,0,1,1200,300);chIn(chOf(s),900);
+  setTimeout(()=>{stage.classList.add('is-s3');stage.classList.remove('show2');busy=false},1900);
+ }else{
+  /* from outside: the title drops away, the camera walks in, and keeps going */
+  heroOut();runCamera(true,700,2400);fade(S3.shade2,0,1,900,2200);fade(S3.shade3,0,1,1200,2500);
+  setTimeout(()=>dolly(s,1800),2900);chIn(chOf(s),2900);
+  setTimeout(()=>{stage.classList.add('is-s3');busy=false},3700);
+ }}
+function backToWork(){if(busy)return;settle();busy=true;const c=chOf(step);state=1;setHash();stage.classList.add('show2');
+ if(RM){stage.classList.remove('show3','is-s3');stage.classList.add('is-s2');S3.ch.forEach(x=>x.classList.remove('on'));S3.shade3.style.opacity=0;dolly(-1,0);[S2.h2,S2.sub,S2.para,S2.ctrl,...cards].forEach(e=>{e.style.opacity=1;e.style.transform='none'});busy=false;return}
+ chOut(c,-1);fade(S3.shade3,1,0,900,100);dolly(-1,1500);stage.classList.remove('is-s3');
+ [S2.h2,S2.sub,S2.para,S2.ctrl].forEach((el,i)=>A(el,[{opacity:0,transform:'translate3d(0,-48px,0)'},{opacity:1,transform:'none'}],{duration:950,delay:650+i*60,easing:QOUT}));
+ cards.forEach((el,i)=>A(el,[{opacity:0,transform:'translate3d(0,-48px,0)'},{opacity:1,transform:'none'}],{duration:950,delay:760+Math.max(0,Math.min(i-page,3))*70,easing:QOUT}));
+ setTimeout(()=>{stage.classList.add('is-s2');stage.classList.remove('show3');busy=false},1700)}
+function aboutToHero(){settle();busy=true;const c=chOf(step);state=0;setHash();
+ if(RM){stage.classList.remove('show3','is-s3','show2','is-s2','cam-on');S3.ch.forEach(x=>x.classList.remove('on'));plateS2.style.opacity=0;S3.shade2.style.opacity=0;S3.shade3.style.opacity=0;dolly(-1,0);busy=false;return}
+ chOut(c,-1);fade(S3.shade3,1,0,700);fade(S3.shade2,1,0,600,300);dolly(-1,1200);stage.classList.remove('is-s3');
+ runCamera(false,900,2400);heroIn({ui:1600,word:2700});
+ setTimeout(()=>{busy=false;if(state===0)stage.classList.remove('show3')},4000)}
+S3.chap.forEach(b=>b.addEventListener('click',()=>toAbout(+b.dataset.step)));
+S3.dbtn.forEach((b,i)=>{b.addEventListener('click',()=>goStep(i+1));
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&state===3&&chOf(step)===1&&step!==i+1&&!busy){step=i+1;dolly(step,1100);setDisc(i,true)}})});
+$('#copy').addEventListener('click',async e=>{const s=e.currentTarget.querySelector('small');try{await navigator.clipboard.writeText('marianavilarim@gmail.com');s.textContent='Copied'}catch{s.textContent='Select it'}setTimeout(()=>s.textContent='Copy',1800)});
+
+/* a little parallax while standing inside: the room answers the pointer, never more than a few pixels */
+if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){let tx=0,ty=0,x=0,y=0;
+ addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+ (function loop(){const on=state===3&&!caseEl.classList.contains('open'),gx=on?-tx*20:0,gy=on?-ty*12:0;
+  if(Math.abs(gx-x)>.02||Math.abs(gy-y)>.02){x+=(gx-x)*.06;y+=(gy-y)*.06;zoom.style.translate=`${x.toFixed(2)}px ${y.toFixed(2)}px`}
+  requestAnimationFrame(loop)})()}
+
 /* ---------- input: one gesture, one step ---------- */
 let armed=true,lastWheel=0;
 function intent(dir,horiz){if(busy||caseEl.classList.contains('open'))return;
  if(state===0){if(dir>0&&!horiz)toWork();return}
- if(horiz||dir>0){if(dir>0)pageBy(1);else pageBy(-1);return}
+ if(state===3){if(dir>0){if(step<LAST)goStep(step+1)}else if(step>0)goStep(step-1);else backToWork();return}
+ if(horiz||dir>0){if(dir>0){if(page>=maxPage()&&!horiz)toAbout(0);else pageBy(1)}else pageBy(-1);return}
  if(page>0)pageBy(-1);else toHero()}
 addEventListener('wheel',e=>{if((e.target.closest&&e.target.closest('#case')))return;e.preventDefault();const now=performance.now();if(now-lastWheel>200)armed=true;lastWheel=now;
  const dx=e.deltaX,dy=e.deltaY,h=Math.abs(dx)>Math.abs(dy);if(Math.max(Math.abs(dx),Math.abs(dy))<4||!armed)return;armed=false;intent(Math.sign(h?dx:dy),h)},{passive:false});
@@ -376,7 +545,7 @@ addEventListener('keydown',e=>{if(caseEl.classList.contains('open')||(e.target.c
  const k=e.key;if(k==='ArrowDown'||k==='PageDown'||k===' '){e.preventDefault();intent(1,false)}else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();intent(-1,false)}
  else if(state===1&&(k==='ArrowRight'||k==='ArrowLeft')){e.preventDefault();intent(k==='ArrowRight'?1:-1,true)}});
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();openCase(o.dataset.open);return}
- const a=e.target.closest('[data-about]');if(a){e.preventDefault();openAbout(a.dataset.about);return}
+ const a=e.target.closest('[data-about]');if(a){e.preventDefault();if(caseEl.classList.contains('open'))closeCase();toAbout(a.dataset.about==='contact'?LAST:0);return}
  const gEl=e.target.closest('[data-go]');if(gEl){e.preventDefault();go(gEl.dataset.go)}});
 addEventListener('resize',()=>setRail(page,false));
 
@@ -409,26 +578,13 @@ async function openCase(k,push=true){const p=PR[k];if(!p||p.soon)return;const c=
   <div class="cnext"><small>Next project</small><button data-open="${nx}">${esc(PR[nx].n)} →</button></div>`;
  $('#cCount').textContent=pad(i+1)+' / '+pad(OPEN.length);$('#cPrev').hidden=$('#cNext2').hidden=false;
  showRoom(push,'#work-'+k)}
-const DISC=[['Discovery & research','User interviews, design thinking workshops and usability testing to ground every decision in real needs before a single wireframe.','educme simular havan'],
- ['UX strategy & architecture','Information architecture, interaction design and prototypes that turn research into flows people can follow without thinking.','educme white hub'],
- ['Interfaces & design systems','Visual design, style guides and component libraries built on atomic design, carried through to handoff.','toolkit dataviz white'],
- ['3D rendering & motion','Rendered spaces and scroll-driven motion that let clients walk into a product or a room before it exists.','render cat3d motion']];
-function openAbout(part='about',push=true){curK=null;
- cIn.innerHTML=`<header class="chero"><p class="k">About</p><h1 id="cTitle">Mariana Vilarim</h1><p class="lede">I’m Mariana, a designer trained in architecture and interaction design. I work across digital products, architectural visualization and motion, from the first interview to the last render.</p></header>
-  <article class="cbody"><h2>Four disciplines, one process.</h2><div class="cards">${DISC.map(([h,p,ks],i)=>`<div><h4>${pad(i+1)} · ${esc(h)}</h4><p>${esc(p)}</p><div class="seen">${ks.split(' ').map(k=>PR[k].soon?`<button disabled aria-disabled="true" style="opacity:.55;cursor:default">${esc(PR[k].n)} · soon</button>`:`<button data-open="${k}">${esc(PR[k].n)}</button>`).join('')}</div></div>`).join('')}</div>
-  <h2 id="contactH">Let’s talk.</h2><p>Product interfaces, 3D visualization and motion for brands, studios and software teams. Based in Toronto, working worldwide.</p>
-  <p class="mail">marianavilarim@gmail.com</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill solid" id="copy">Copy email</button><a class="pill" href="https://www.linkedin.com/in/marianavilarim/">LinkedIn ↗</a></p>
-  <p class="foot" style="margin-top:8vh"><span>Mariana Vilarim Studio</span><a href="../">Version 1</a><a href="../v2/">Version 2</a></p></article>`;
- $('#cCount').textContent='';$('#cPrev').hidden=$('#cNext2').hidden=true;
- showRoom(push,'#'+part);
- $('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('marianavilarim@gmail.com');b.textContent='Copied'}catch{b.textContent='marianavilarim@gmail.com'}setTimeout(()=>b.textContent='Copy email',1800)});
- if(part==='contact')requestAnimationFrame(()=>{const h=$('#contactH');caseEl.scrollTo({top:h.offsetTop-80,behavior:RM?'auto':'smooth'})})}
 function closeCase(push=true){if(!caseEl.classList.contains('open'))return;caseEl.classList.remove('open');curK=null;
- if(push)history.pushState({},'',location.pathname+location.search);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
+ if(push)history.pushState({},'',location.pathname+location.search+(state===3?(step===LAST?'#contact':'#about'):''));lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
 function stepCase(d){if(!curK)return;const i=OPEN.indexOf(curK);openCase(OPEN[(i+d+OPEN.length)%OPEN.length])}
 $('#cClose').addEventListener('click',()=>closeCase());$('#cPrev').addEventListener('click',()=>stepCase(-1));$('#cNext2').addEventListener('click',()=>stepCase(1));
 addEventListener('keydown',e=>{if(!caseEl.classList.contains('open'))return;if(e.key==='Escape')closeCase();else if(e.key==='ArrowRight')stepCase(1);else if(e.key==='ArrowLeft')stepCase(-1)});
-function route(){const h=location.hash,m=h.match(/^#work-(\w+)/);if(m&&PR[m[1]])openCase(m[1],false);else if(h==='#about'||h==='#contact')openAbout(h.slice(1),false);else closeCase(false)}
+function route(){const h=location.hash,m=h.match(/^#work-(\w+)/);if(m&&PR[m[1]]){openCase(m[1],false);return}closeCase(false);
+ if((h==='#about'||h==='#contact')&&state!==3){if(busy){setTimeout(route,300);return}toAbout(h==='#contact'?LAST:0)}}
 addEventListener('popstate',route);
 
 /* ---------- start: fonts, the first plate, then the intro ---------- */
