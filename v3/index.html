@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="../p/pav-first.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="../p/pav-first-2k.jpg" fetchpriority="high">
 <style>
 :root{
  --deep:#0e0d0c; --card:#1d1814; --brass:#c79a62; --light:#ede3da;
@@ -24,6 +24,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img,canvas{display:block}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:4px}
+::selection{background:var(--brass);color:#121110}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .m{display:block;overflow:hidden}.m>span{display:block}
 
@@ -38,7 +39,7 @@ img,canvas{display:block}
 .cam{opacity:0}
 .cam-on .cam{opacity:1}
 
-.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(14,13,12,.7) 0%,rgba(14,13,12,.15) 20%,rgba(14,13,12,0) 38%,rgba(14,13,12,0) 66%,rgba(14,13,12,.62) 100%)}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(14,13,12,.58) 0%,rgba(14,13,12,.34) 24%,rgba(14,13,12,0) 44%),linear-gradient(rgba(14,13,12,.7) 0%,rgba(14,13,12,.15) 20%,rgba(14,13,12,0) 38%,rgba(14,13,12,0) 58%,rgba(14,13,12,.78) 100%)}
 .shade2{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(14,12,10,.84) 0%,rgba(14,12,10,.6) 28%,rgba(14,12,10,0) 52%),linear-gradient(rgba(14,12,10,.55),rgba(14,12,10,0) 22%,rgba(14,12,10,0) 70%,rgba(14,12,10,.5))}
 .is-s2 .shade2{opacity:1}
 
@@ -64,8 +65,8 @@ img,canvas{display:block}
 .vcard .thumb{position:relative;width:calc(164 * var(--u));height:calc(104 * var(--u));min-width:96px;min-height:61px;border:1px solid rgba(237,227,218,.2);background:var(--card) url(../p/pav-last.jpg) center/cover;overflow:hidden;border-radius:2px}
 .vcard .thumb::after{content:"";position:absolute;inset:0;background:rgba(14,13,12,.22);transition:background .4s}
 .vcard svg{position:absolute;z-index:1;left:50%;top:50%;width:max(16px,calc(26 * var(--u)));transform:translate(-50%,-50%)}
-.vcard .lbl{font-size:max(11px,calc(12 * var(--u)));letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
-.vcard .lbl small{display:block;color:var(--t62);letter-spacing:.02em;text-transform:none;font-size:max(11px,calc(12 * var(--u)))}
+.vcard .lbl{text-shadow:0 1px 12px rgba(10,9,8,.9),0 0 2px rgba(10,9,8,.6);font-size:max(11px,calc(12 * var(--u)));letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
+.vcard .lbl small{display:block;color:var(--t86);letter-spacing:.02em;text-transform:none;font-size:max(11px,calc(12 * var(--u)))}
 @media (hover:hover) and (pointer:fine){.vcard:hover .thumb::after{background:rgba(14,13,12,0)}}
 .caps{position:absolute;left:0;right:0;bottom:calc(16 * var(--u));height:calc(40 * var(--u))}
 .cap{position:absolute;bottom:0;overflow:hidden}
@@ -110,7 +111,7 @@ img,canvas{display:block}
 @media (hover:hover) and (pointer:fine){.card:not(.soon):not(.end):hover .img{transform:scale(1.05);filter:brightness(1.06)}.card.end:hover .img{transform:scale(1.05)}}
 
 /* ---------- state 3: further in. About, practice and contact are steps of the same walk ---------- */
-.shade3{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(120% 95% at 72% 55%,rgba(12,10,9,.2),rgba(12,10,9,.74))}
+.shade3{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(270deg,rgba(12,10,9,.62) 0%,rgba(12,10,9,0) 20%),radial-gradient(120% 95% at 72% 55%,rgba(12,10,9,.2),rgba(12,10,9,.74))}
 .s3{position:absolute;inset:0;z-index:4;pointer-events:none;visibility:hidden}
 .show3 .s3{visibility:visible}
 .is-s3 .h1,.is-s3 .s2{visibility:hidden}
@@ -118,7 +119,6 @@ img,canvas{display:block}
 .ch.on{visibility:visible}
 .ch .in{opacity:0}
 .s3 .ch.on>*,.chap{pointer-events:auto}
-.kick{font-size:max(11px,calc(12.5 * var(--u)));letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin-bottom:calc(18 * var(--u))}
 .say{max-width:calc(720 * var(--u));font:800 calc(64 * var(--u))/.96 "Inter Tight",sans-serif;letter-spacing:-.045em}
 .say .w{display:inline-block;opacity:.16}
 .bio{max-width:calc(440 * var(--u));margin-top:calc(30 * var(--u));font-size:max(13px,calc(15 * var(--u)));line-height:1.55;color:var(--t86)}
@@ -130,11 +130,11 @@ img,canvas{display:block}
 .disc{position:relative;list-style:none;padding-left:calc(24 * var(--u))}
 .disc::before,.disc .fill{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
 .disc .fill{background:var(--brass);transform-origin:top;transform:scaleY(.25);transition:transform .7s var(--ease-out)}
-.disc button{display:flex;align-items:baseline;gap:calc(16 * var(--u));width:100%;padding:calc(10 * var(--u)) 0;text-align:left;opacity:.36;transition:opacity .4s}
+.disc button{display:flex;align-items:baseline;gap:calc(16 * var(--u));width:100%;padding:calc(10 * var(--u)) 0;text-align:left;opacity:.5;transition:opacity .4s}
 .disc button b{font:300 calc(22 * var(--u))/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;min-width:2ch;transition:color .4s}
 .disc button span{font:700 calc(34 * var(--u))/1.05 "Inter Tight",sans-serif;letter-spacing:-.03em}
 .disc button.on{opacity:1}.disc button.on b{color:var(--brass)}
-@media (hover:hover) and (pointer:fine){.disc button:not(.on):hover{opacity:.7}}
+@media (hover:hover) and (pointer:fine){.disc button:not(.on):hover{opacity:.78}}
 .dpanel{padding-top:calc(150 * var(--u))}
 .dtext{max-width:calc(430 * var(--u));min-height:4.65em;font-size:max(13px,calc(15 * var(--u)));line-height:1.55;color:var(--t86)}
 .dthumbs{display:flex;gap:calc(14 * var(--u));margin-top:calc(22 * var(--u))}
@@ -155,7 +155,7 @@ button.dt:active{transform:scale(.97)}
 .ch-c .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:calc(24 * var(--u))}
 .ch-c .foot{margin-top:calc(40 * var(--u))}
 .chap{position:absolute;z-index:5;right:calc(40 * var(--u));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:16px;padding-right:18px;border-right:1px solid var(--line)}
-.chap button{position:relative;font-size:max(11px,calc(12 * var(--u)));letter-spacing:.06em;text-transform:uppercase;color:rgba(237,227,218,.7);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .3s}
+.chap button{position:relative;font-size:max(11px,calc(12 * var(--u)));letter-spacing:.06em;text-transform:uppercase;color:rgba(237,227,218,.78);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .3s}
 .chap button[aria-current="step"]{color:var(--light)}
 .chap button[aria-current="step"]::after{content:"";position:absolute;right:-22px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--brass)}
 @media (hover:hover) and (pointer:fine){.chap button:hover{color:var(--light)}}
@@ -264,8 +264,8 @@ button.dt:active{transform:scale(.97)}
 <main class="stage pre" id="stage">
  <div class="scene" aria-hidden="true">
   <div class="zoom" id="zoom">
-   <img class="plate plate-h1" src="../p/pav-first.jpg" alt="" fetchpriority="high" decoding="async">
-   <img class="plate plate-s2" id="plateS2" src="../p/pav-last.jpg" alt="" decoding="async">
+   <img class="plate plate-h1" src="../p/pav-first-2k.jpg" alt="" fetchpriority="high" decoding="async">
+   <img class="plate plate-s2" id="plateS2" src="../p/pav-last-2k.jpg" alt="" decoding="async">
    <canvas class="cam" id="cam" width="1600" height="900"></canvas>
   </div>
  </div>
@@ -284,7 +284,7 @@ button.dt:active{transform:scale(.97)}
 
  <section class="h1" aria-labelledby="t1">
   <h1 id="t1"><span class="big"><span class="m"><span>UX Design</span></span><span class="m"><span>&amp; Architecture</span></span></span><span class="m serif"><span>From interfaces to interiors.</span></span><span class="sr"> Mariana Vilarim, designer.</span></h1>
-  <p class="body"><span>Product design, 3D visualization and motion. Trained in architecture, based in Toronto.</span></p>
+  <p class="body"><span>Product design, 3D visualization and motion, from the first interview to the final render.</span></p>
   <button class="vcard" data-go="1" aria-label="Step inside the Pavilion Study and see the work"><span class="thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 19 12 7 20Z" fill="none" stroke="#ede3da" stroke-width="1.4" stroke-linejoin="round"/></svg></span><span class="lbl">Step inside<small>Pavilion Study · 0:08</small></span></button>
   <div class="caps">
    <div class="cap"><div class="mi"><b>01</b><span>Discovery<br>&amp; research</span></div></div>
@@ -304,26 +304,23 @@ button.dt:active{transform:scale(.97)}
 
  <section class="s3" aria-labelledby="t3">
   <div class="ch ch-a">
-   <p class="kick in">About</p>
    <h2 class="say in" id="t3">I design the screens people use and the rooms they walk into.</h2>
-   <p class="bio in">Trained in architecture and interaction design, I work across digital products, architectural visualization and motion, from the first interview to the last render.</p>
-   <dl class="facts in"><div><dt>Trained in</dt><dd>Architecture &amp; interaction design</dd></div><div><dt>Based in</dt><dd>Toronto</dd></div><div><dt>Working</dt><dd>Worldwide</dd></div></dl>
+   <p class="bio in">Trained in architecture and interaction design, I work on both sides of the screen: the products people use every day, and the rooms they can walk into before they are built.</p>
+   <dl class="facts in"><div><dt>Trained in</dt><dd>Architecture &amp; interaction design</dd></div><div><dt>Based in</dt><dd>Toronto</dd></div><div><dt>Available</dt><dd>Remote, worldwide</dd></div></dl>
   </div>
   <div class="ch ch-b">
    <div>
-    <p class="kick in">Practice</p>
     <h3 class="in">Four disciplines, one process.</h3>
     <ol class="disc in" id="disc"><i class="fill" aria-hidden="true"></i></ol>
    </div>
    <div class="dpanel in"><p class="dtext" id="dtext" aria-live="polite"></p><div class="dthumbs" id="dthumbs"></div></div>
   </div>
   <div class="ch ch-c">
-   <p class="kick in">Contact</p>
    <h2 class="talk in">Let’s<br>talk.</h2>
-   <p class="in">Product interfaces, 3D visualization and motion for brands, studios and software teams. Based in Toronto, working worldwide.</p>
+   <p class="in">Open to new work with brands, studios and software teams: product interfaces, 3D visualization and motion.</p>
    <button class="mailbtn in" id="copy" aria-label="Copy the email address marianavilarim@gmail.com"><u>marianavilarim@gmail.com</u><small>Copy</small></button>
    <p class="row in"><a class="pill solid" href="mailto:marianavilarim@gmail.com">Write an email</a><a class="pill" href="https://www.linkedin.com/in/marianavilarim/" target="_blank" rel="noopener">LinkedIn ↗</a></p>
-   <p class="foot in"><span>Mariana Vilarim Studio</span><a href="../">Version 1</a><a href="../v2/">Version 2</a></p>
+   <p class="foot in"><span>Mariana Vilarim Studio · Earlier sites</span><a href="../">v1</a><a href="../v2/">v2</a></p>
   </div>
   <nav class="chap" aria-label="About, practice and contact"><button data-step="0">About</button><button data-step="1">Practice</button><button data-step="5">Contact</button></nav>
  </section>
@@ -387,9 +384,13 @@ function heroIn({word=0,first=false,back=false}={}){
 
 /* ---------- the camera: two takes cut into frames once, then played at any speed, either way.
    WALK goes from outside to inside; DEEP starts where WALK ends and carries on to the lit marble wall ---------- */
-const CW=1600,CH=900;
+/* frame size follows the screen: a large desktop display gets 1920 frames cut from the 1440p takes,
+   everything else 1600 frames from the 1080p takes (phones keep memory low) */
+const HI=(()=>{const dpr=Math.min(devicePixelRatio||1,2),w=Math.max(innerWidth,innerHeight*16/9)*dpr;
+ return w>1900&&matchMedia('(pointer:fine)').matches&&(navigator.deviceMemory||8)>=8})();
+const CW=HI?1920:1600,CH=HI?1080:900,KEEP=HI?30:40,TAKE=HI?'1440':'1080';cam.width=CW;cam.height=CH;
 const FS=(src)=>({src,n:192,blobs:[],bmp:new Map(),inflight:0,ready:false});
-const CAMF=FS('../p/pav-walk-hd.mp4'),DEEP=FS('../p/pav-deep-hd.mp4');let drawnKey='';
+const CAMF=FS(`../p/pav-walk-${TAKE}.mp4`),DEEP=FS(`../p/pav-deep-${TAKE}.mp4`);let drawnKey='';
 async function cutFrames(F){
  try{
   const blob=await (await fetch(F.src)).blob();
@@ -398,14 +399,14 @@ async function cutFrames(F){
   const c=document.createElement('canvas');c.width=CW;c.height=CH;const cx=c.getContext('2d');
   const seek=t=>new Promise(ok=>{if(Math.abs(v.currentTime-t)<.001)return ok();v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
   const d=v.duration;
-  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,CW,CH);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
+  for(let i=0;i<F.n;i++){await seek(Math.min(d-.05,i/(F.n-1)*d));cx.drawImage(v,0,0,CW,CH);F.blobs[i]=await new Promise(ok=>c.toBlob(ok,'image/jpeg',HI?.86:.9))}
   F.ready=F.blobs.length===F.n&&F.blobs.every(Boolean);URL.revokeObjectURL(v.src);
  }catch(e){console.warn('camera frames unavailable, using a fallback',e)}
 }
 async function buildFrames(){await cutFrames(CAMF);for(let k=0;k<6;k++)want(CAMF,k);await cutFrames(DEEP);for(let k=0;k<6;k++)want(DEEP,k)}
 function want(F,i){if(i<0||i>=F.n||F.bmp.has(i)||!F.blobs[i]||F.inflight>=8)return;F.bmp.set(i,null);F.inflight++;
  createImageBitmap(F.blobs[i]).then(b=>F.bmp.set(i,b),()=>F.bmp.delete(i)).finally(()=>F.inflight--)}
-function trim(F,at){if(F.bmp.size<=40)return;for(const [k,b] of F.bmp)if(b&&Math.abs(k-at)>40){b.close();F.bmp.delete(k)}}
+function trim(F,at){if(F.bmp.size<=KEEP)return;for(const [k,b] of F.bmp)if(b&&Math.abs(k-at)>KEEP){b.close();F.bmp.delete(k)}}
 function drawNear(F,i,dir){for(let j=i;j>=0&&j<F.n;j-=dir||1){const b=F.bmp.get(j);if(b){const key=F.src+j;if(key!==drawnKey){g.drawImage(b,0,0,CW,CH);drawnKey=key}return}}}
 const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 /* play a take from one point to another (0 to 1), easing in and out */
